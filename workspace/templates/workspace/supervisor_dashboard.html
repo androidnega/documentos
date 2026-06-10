@@ -1,0 +1,350 @@
+<!-- workspace/templates/workspace/supervisor_dashboard.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DocuMento - Supervisor Dashboard Console</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+        button, select, input, option, a, [role="button"], label {
+            cursor: default !important;
+        }
+        .proposal-preview {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .phone-number {
+            font-family: monospace;
+            font-size: 11px;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased font-sans min-h-screen flex flex-col">
+
+    <nav class="bg-slate-950 text-white px-4 sm:px-6 py-3 sm:py-4 flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 sticky top-0 z-50">
+    <!-- Logo Section -->
+    <div class="flex items-center space-x-2 sm:space-x-3">
+        <span class="text-xl sm:text-2xl font-black text-white">DocuMento</span>
+        <span class="text-[8px] sm:text-[10px] tracking-widest uppercase px-1.5 sm:px-2 py-0.5 rounded bg-slate-800 text-slate-400 font-mono whitespace-nowrap">SUPERVISOR TERMINAL</span>
+    </div>
+    
+    <!-- Right Section -->
+    <div class="flex items-center gap-3 sm:gap-4 flex-wrap">
+        <!-- User Info - Hidden on very small screens -->
+        <div class="hidden sm:block text-right">
+            <div class="text-xs text-slate-400">
+                Jurisdiction: <span class="text-slate-200 font-bold">{{ supervisor.department.name }}</span>
+            </div>
+            <div class="text-xs text-slate-400">
+                Supervisor: <span class="text-cyan-400 font-bold">{{ supervisor.user.get_full_name|default:supervisor.user.username }}</span>
+            </div>
+        </div>
+        
+        <!-- Mobile User Info - Simplified -->
+        <div class="sm:hidden text-right">
+            <div class="text-[10px] text-slate-400">
+                <span class="text-cyan-400 font-bold">{{ supervisor.user.get_full_name|default:supervisor.user.username }}</span>
+            </div>
+        </div>
+        
+        <!-- Logout Button -->
+        <a href="{% url 'auth_portal:logout' %}" class="flex items-center gap-1 sm:gap-2 px-2 sm:px-3 py-1.5 bg-rose-600/80 hover:bg-rose-600 rounded-lg transition-all duration-200">
+            <i class="fas fa-sign-out-alt text-white/80 text-xs sm:text-sm"></i>
+            <span class="text-white text-[10px] sm:text-xs font-medium hidden xs:inline">Logout</span>
+        </a>
+    </div>
+</nav>
+
+    {% if messages %}
+    <div class="max-w-7xl w-full mx-auto px-4 pt-4 space-y-2">
+        {% for message in messages %}
+            <div class="p-4 rounded-xl text-xs font-bold border {% if message.tags == 'success' %} bg-emerald-50 text-emerald-800 border-emerald-200 {% else %} bg-rose-50 text-rose-800 border-rose-200 {% endif %}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <main class="flex-grow max-w-7xl w-full mx-auto p-4 lg:p-8 space-y-8">
+        
+        <!-- Filter Section -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 space-y-4 shadow-xs">
+            <div>
+                <h2 class="text-lg font-black text-slate-900">Project Workspace Pipeline</h2>
+                <p class="text-xs text-slate-400 mt-0.5">Filter projects by year, category, or search terms</p>
+            </div>
+
+            <form method="GET" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
+                <input type="text" name="search" value="{{ search_query }}" placeholder="Search topics, student names, indices..." class="bg-white border border-slate-300 rounded-lg p-2 text-xs focus:outline-none">
+                
+                <select name="academic_year" class="bg-white border border-slate-300 rounded-lg p-2 text-xs focus:outline-none">
+                    <option value="">All Academic Years</option>
+                    {% for year in academic_years %}
+                        <option value="{{ year.id }}" {% if selected_year == year.id|stringformat:"s" %}selected{% endif %}>{{ year.name }}</option>
+                    {% endfor %}
+                </select>
+
+                <select name="student_category" class="bg-white border border-slate-300 rounded-lg p-2 text-xs focus:outline-none">
+                    <option value="">All Categories</option>
+                    {% for cat in student_categories %}
+                        <option value="{{ cat.id }}" {% if selected_category == cat.id|stringformat:"s" %}selected{% endif %}>{{ cat.name }}</option>
+                    {% endfor %}
+                </select>
+
+                <select name="sort_by" class="bg-white border border-slate-300 rounded-lg p-2 text-xs focus:outline-none">
+                    <option value="-created_at" {% if sort_by == '-created_at' %}selected{% endif %}>Sort: Date Assigned</option>
+                    <option value="title" {% if sort_by == 'title' %}selected{% endif %}>Sort: Title A-Z</option>
+                    <option value="status" {% if sort_by == 'status' %}selected{% endif %}>Sort: Status</option>
+                </select>
+
+                <button type="submit" class="bg-slate-900 text-white font-bold text-xs rounded-lg py-2 hover:bg-slate-800 uppercase tracking-wider">Apply Filters</button>
+            </form>
+        </div>
+
+        <!-- Department Supervisors Section -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 space-y-4 shadow-sm">
+            <div>
+                <h2 class="text-base font-black text-slate-900 flex items-center gap-2">
+                    <span>Department Colleagues Monitor</span>
+                    <span class="text-[10px] bg-slate-100 text-slate-600 font-mono font-bold px-2 py-0.5 rounded border border-slate-200 uppercase">
+                        {{ supervisor.department.name }}
+                    </span>
+                </h2>
+                <p class="text-xs text-slate-400 mt-0.5">View all supervisors in your department with their project and student counts</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {% for sup in department_supervisors %}
+                <div class="border border-slate-200 rounded-xl bg-slate-50/50 p-4 space-y-3">
+                    <div>
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <h3 class="text-xs font-black text-slate-900">{{ sup.user.get_full_name|default:sup.user.username }}</h3>
+                                <p class="text-[10px] text-slate-400 font-mono">{{ sup.user.email }}</p>
+                                <p class="text-[10px] text-slate-500 mt-1 phone-number"> {{ sup.phone_number|default:"No phone" }}</p>
+                            </div>
+                            {% if sup.id == supervisor.id %}
+                            <span class="text-[9px] font-bold tracking-wider px-1.5 py-0.5 rounded bg-cyan-100 text-cyan-800 uppercase">You</span>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="grid grid-cols-2 gap-2 mt-3">
+                            <div class="bg-white border border-slate-200 rounded-lg p-2 text-center">
+                                <span class="block text-slate-400 text-[9px] uppercase font-bold tracking-wider">Projects</span>
+                                <span class="text-sm font-black text-slate-800 font-mono">{{ sup.total_projects }}</span>
+                            </div>
+                            <div class="bg-white border border-slate-200 rounded-lg p-2 text-center">
+                                <span class="block text-slate-400 text-[9px] uppercase font-bold tracking-wider">Students</span>
+                                <span class="text-sm font-black text-indigo-600 font-mono">{{ sup.total_students }}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="border-t border-slate-200 pt-2.5">
+                        <details class="group">
+                            <summary class="text-[10px] font-black text-slate-500 uppercase tracking-wide list-none flex justify-between items-center select-none cursor-pointer">
+                                <span>View Student Contact Details</span>
+                                <span class="transition group-open:rotate-180 text-slate-400">▼</span>
+                            </summary>
+                            <div class="mt-2 space-y-1.5 max-h-48 overflow-y-auto divide-y divide-slate-100 bg-white p-2 rounded-lg border border-slate-200">
+                                {% for project in sup.supervised_projects.all %}
+                                    {% if not selected_year or project.group.academic_year_id|stringformat:"s" == selected_year %}
+                                        {% for member in project.group.members.all %}
+                                        <div class="pt-1.5 first:pt-0 text-[11px] flex justify-between items-center gap-1">
+                                            <div class="truncate">
+                                                <p class="font-bold text-slate-700 truncate">{{ member.user.get_full_name|default:member.user.username }}</p>
+                                                <p class="text-[9px] font-mono text-slate-400">{{ member.index_number }}</p>
+                                            </div>
+                                            <span class="font-mono text-slate-600 bg-slate-50 px-1.5 py-0.5 rounded text-[10px] shrink-0 border border-slate-100 phone-number">
+                                                {{ member.phone_number|default:"No phone" }}
+                                            </span>
+                                        </div>
+                                        {% endfor %}
+                                    {% endif %}
+                                {% empty %}
+                                <p class="text-[10px] text-slate-400 text-center py-1">No students assigned</p>
+                                {% endfor %}
+                            </div>
+                        </details>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Projects List -->
+        <div class="space-y-6">
+            <h2 class="text-sm font-black uppercase tracking-wider text-slate-400 mb-[-12px] pl-1">Your Assigned Projects</h2>
+            
+            {% for p in projects %}
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="grid grid-cols-1 lg:grid-cols-3 divide-y lg:divide-y-0 lg:divide-x divide-slate-200">
+                    
+                    <!-- Left Panel - Project Info & Members -->
+                    <div class="p-6 space-y-4 bg-slate-50/50">
+                        <div class="space-y-1.5">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded {% if p.status == 'APPROVED' %} bg-emerald-100 text-emerald-800 {% elif p.status == 'REJECTED' %} bg-rose-100 text-rose-800 {% else %} bg-amber-100 text-amber-800 {% endif %}">
+                                    {{ p.get_status_display }}
+                                </span>
+                                <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-200 text-slate-700">
+                                    {{ p.group.academic_year.name }}
+                                </span>
+                            </div>
+                            <h3 class="text-base font-black text-slate-900">{{ p.title }}</h3>
+                            <p class="text-xs text-slate-500 leading-relaxed">{{ p.description|truncatewords:50 }}</p>
+                        </div>
+
+                        <!-- Proposal Files Section -->
+                        {% if p.proposals.all %}
+                        <div class="bg-white p-3 rounded-xl border border-slate-200">
+                            <h4 class="text-[11px] font-black uppercase text-slate-400 tracking-wider mb-2">📄 Proposal Documents</h4>
+                            <div class="space-y-1.5 proposal-preview">
+                                {% for proposal in p.proposals.all %}
+                                <div class="flex items-center justify-between text-xs p-1.5 bg-slate-50 rounded">
+                                    <span class="truncate text-slate-600">{{ proposal.file.name|slice:"19:" }}</span>
+                                    <a href="{{ proposal.file.url }}" target="_blank" class="text-indigo-600 hover:text-indigo-800 text-[10px] font-bold">View PDF →</a>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <!-- Group Members -->
+                        <div class="bg-white p-3 rounded-xl border border-slate-200">
+                            <h4 class="text-[11px] font-black uppercase text-slate-400 tracking-wider mb-2">Team Members</h4>
+                            <div class="divide-y divide-slate-100 max-h-48 overflow-y-auto">
+                                {% for member in p.group.members.all %}
+                                <div class="py-1.5 first:pt-0 last:pb-0 text-xs flex justify-between items-center">
+                                    <div>
+                                        <p class="font-bold text-slate-700">{{ member.user.get_full_name|default:member.user.username }}</p>
+                                        <p class="text-[10px] text-slate-400">{{ member.student_category.name|default:"General" }}</p>
+                                    </div>
+                                    <div class="text-right">
+                                        <span class="font-mono text-slate-800 font-bold block text-[11px]">{{ member.index_number }}</span>
+                                        <span class="font-mono text-slate-400 text-[10px] phone-number">{{ member.phone_number|default:"No phone" }}</span>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <!-- Edit Form (Only for PENDING/REJECTED) -->
+                        <div class="pt-2">
+                            {% if p.status == 'PENDING' or p.status == 'REJECTED' %}
+                            <form action="{% url 'workspace:modify_project_meta' p.id %}" method="POST" class="space-y-3 border-t border-slate-200 pt-4">
+                                {% csrf_token %}
+                                <h4 class="text-[11px] font-black uppercase text-slate-600 tracking-wider">✏️ Edit Project Details</h4>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-slate-400 mb-0.5">Project Title</label>
+                                    <input type="text" name="title" value="{{ p.title }}" required class="w-full bg-white border border-slate-300 rounded-lg p-2 text-xs focus:outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-slate-400 mb-0.5">Description</label>
+                                    <textarea name="description" rows="3" required class="w-full bg-white border border-slate-300 rounded-lg p-2 text-xs focus:outline-none">{{ p.description }}</textarea>
+                                </div>
+                                <button type="submit" class="w-full bg-slate-900 text-white font-bold text-[10px] uppercase tracking-wide py-2 rounded-lg hover:bg-slate-800">Save Changes</button>
+                            </form>
+                            {% elif p.status == 'APPROVED' %}
+                            <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-center">
+                                <p class="text-[11px] text-amber-800 font-bold">✓ Project is APPROVED. Metadata is locked for editing.</p>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Right Panel - Chapters & Interactions -->
+                    <div class="p-6 space-y-4 lg:col-span-2">
+                        <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-2">
+                            <div>
+                                <h3 class="text-sm font-black text-slate-900">Chapters & Feedback</h3>
+                                <p class="text-xs text-slate-400">Add chapters and provide feedback to students</p>
+                            </div>
+                            
+                            <form action="{% url 'workspace:add_project_chapter' p.id %}" method="POST" class="flex gap-1">
+                                {% csrf_token %}
+                                <input type="text" name="chapter_title" required placeholder="New chapter title..." class="bg-white border border-slate-300 rounded-lg px-2 py-1 text-xs focus:outline-none w-48 sm:w-56">
+                                <button type="submit" class="bg-indigo-600 text-white font-bold text-xs px-3 rounded-lg hover:bg-indigo-500">+ Add</button>
+                            </form>
+                        </div>
+
+                        <div class="space-y-3 max-h-[600px] overflow-y-auto pr-1">
+                            {% for chapter in p.chapters.all %}
+                            <div class="border border-slate-200 rounded-xl bg-white overflow-hidden">
+                                <div class="bg-slate-100/80 px-4 py-2.5 flex flex-wrap justify-between items-center gap-2 border-b border-slate-200">
+                                    <div>
+                                        <span class="text-xs font-bold text-slate-800 block">{{ chapter.title }}</span>
+                                        <span class="text-[9px] font-mono font-bold uppercase text-slate-400">{{ chapter.get_status_display }}</span>
+                                    </div>
+                                    
+                                    <div class="flex items-center gap-3">
+                                        <span class="text-[10px] font-mono text-slate-400">{{ chapter.interactions.count }} feedback entries</span>
+                                        
+                                        {% if chapter.interactions.count == 0 %}
+                                        <form action="{% url 'workspace:delete_project_chapter' chapter.id %}" method="POST" onsubmit="return confirm('Delete this chapter?');">
+                                            {% csrf_token %}
+                                            <button type="submit" class="text-rose-600 text-xs font-bold hover:text-rose-800">Delete</button>
+                                        </form>
+                                        {% else %}
+                                        <span class="text-[10px] text-slate-400 font-bold bg-slate-200 px-2 py-0.5 rounded-sm">Has feedback</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+
+                                <div class="p-3 space-y-3 bg-slate-50/30">
+                                    <!-- Existing Interactions -->
+                                    <div class="space-y-2 max-h-64 overflow-y-auto">
+                                        {% for interaction in chapter.interactions.all %}
+                                        <div class="bg-white border border-slate-200 rounded-lg p-2.5 text-xs space-y-1.5">
+                                            <div class="flex justify-between items-center text-[10px] font-mono text-slate-400 flex-wrap gap-1">
+                                                <span class="font-bold text-indigo-600">{{ interaction.sender.user.get_full_name|default:interaction.sender.user.username }} ({{ interaction.sender.get_role_display }})</span>
+                                                <span>{{ interaction.created_at|date:"M d, Y H:i" }}</span>
+                                            </div>
+                                            <p class="text-slate-700 leading-normal">{{ interaction.message }}</p>
+                                            
+                                            {% if interaction.attachments.all %}
+                                            <div class="pt-1 flex flex-wrap gap-1">
+                                                {% for asset in interaction.attachments.all %}
+                                                <a href="{{ asset.file.url }}" target="_blank" class="inline-flex items-center gap-1 text-[10px] font-mono font-bold bg-slate-100 text-slate-600 px-2 py-0.5 rounded border border-slate-200 hover:bg-slate-200">
+                                                    📎 Download Attachment
+                                                </a>
+                                                {% endfor %}
+                                            </div>
+                                            {% endif %}
+                                        </div>
+                                        {% empty %}
+                                        <p class="text-[11px] text-slate-400 text-center py-2">No feedback yet. Add your first comment below.</p>
+                                        {% endfor %}
+                                    </div>
+
+                                    <!-- Add New Interaction -->
+                                    <form action="{% url 'workspace:add_chapter_interaction' chapter.id %}" method="POST" enctype="multipart/form-data" class="bg-white p-2 rounded-xl border border-slate-200 space-y-2">
+                                        {% csrf_token %}
+                                        <textarea name="message" rows="2" required placeholder="Write your feedback or comments here..." class="w-full bg-slate-50 border border-slate-200 rounded-lg p-1.5 text-xs focus:outline-none"></textarea>
+                                        <div class="flex flex-col sm:flex-row items-center justify-between gap-2 pt-1">
+                                            <div>
+                                                <input type="file" name="interaction_files" multiple class="text-[10px] text-slate-500 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-[10px] file:font-bold file:bg-slate-100 file:text-slate-700">
+                                            </div>
+                                            <button type="submit" class="w-full sm:w-auto bg-slate-900 text-white font-bold text-[10px] uppercase px-3 py-1.5 rounded-md hover:bg-slate-800">Post Feedback</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                            {% empty %}
+                            <p class="text-xs text-slate-400 text-center py-8">No chapters created yet. Add your first chapter above.</p>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="bg-white rounded-2xl border border-slate-200 p-12 text-center">
+                <p class="text-sm text-slate-400">No projects assigned to you yet.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </main>
+
+</body>
+</html>

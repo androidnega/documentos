@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DocuMento - Student Dashboard Hub</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+        .notification-item {
+            transition: all 0.2s ease;
+        }
+        .notification-item:hover {
+            transform: translateX(4px);
+        }
+        .status-badge {
+            transition: all 0.2s ease;
+        }
+        .progress-bar {
+            transition: width 0.5s ease-out;
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.3s ease-in;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .scrollable-notifications {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .notification-badge {
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased font-sans min-h-screen flex flex-col">
+
+    <nav class="bg-slate-950 text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 shadow-sm sticky top-0 z-50">
+    <div class="flex items-center space-x-2">
+        <span class="text-white font-black tracking-tight text-lg">DocuMento</span>
+        <span class="text-[8px] tracking-widest uppercase px-1.5 py-0.5 rounded-sm bg-slate-800 text-slate-400 border border-slate-700 font-mono">STUDENT</span>
+    </div>
+    
+    <div class="flex items-center gap-2">
+        <span class="text-[10px] text-slate-400 hidden xs:inline">
+            {{ profile.department.name }}
+        </span>
+        <a href="{% url 'auth_portal:logout' %}" class="bg-rose-600/90 hover:bg-rose-600 px-2.5 py-1 rounded font-bold uppercase tracking-wider text-white text-[10px]">
+            Exit
+        </a>
+    </div>
+</nav>
+
+<style>
+    @media (min-width: 480px) {
+        .xs\:inline {
+            display: inline;
+        }
+    }
+</style>
+
+    <main class="flex-grow max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 space-y-8">
+
+        {% if messages %}
+            <div class="space-y-2 animate-fade-in">
+                {% for message in messages %}
+                    <div class="p-4 rounded-xl text-xs font-bold border transition-all shadow-sm {% if message.tags == 'success' %} bg-emerald-50 text-emerald-800 border-emerald-200 {% else %} bg-rose-50 text-rose-800 border-rose-200 {% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <!-- System Status Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between hover:border-slate-300 transition-colors duration-200">
+                <div>
+                    <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Proposal Portal</p>
+                    <h3 class="text-sm font-black mt-1 font-mono">
+                        {% if system_control.allow_proposal_uploads %}
+                            <span class="inline-flex items-center text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded">
+                                <span class="h-1.5 w-1.5 bg-emerald-500 rounded-full mr-1.5 animate-pulse"></span>
+                                OPEN
+                            </span>
+                        {% else %}
+                            <span class="inline-flex items-center text-rose-600 bg-rose-50 px-2 py-0.5 rounded">
+                                <span class="h-1.5 w-1.5 bg-rose-500 rounded-full mr-1.5"></span>
+                                CLOSED
+                            </span>
+                        {% endif %}
+                    </h3>
+                </div>
+                <svg class="w-8 h-8 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                </svg>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between hover:border-slate-300 transition-colors duration-200">
+                <div>
+                    <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Group Formation</p>
+                    <h3 class="text-sm font-black mt-1 font-mono">
+                        {% if system_control.allow_group_formation %}
+                            <span class="text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded">ACTIVE</span>
+                        {% else %}
+                            <span class="text-slate-500 bg-slate-100 px-2 py-0.5 rounded">LOCKED</span>
+                        {% endif %}
+                    </h3>
+                </div>
+                <svg class="w-8 h-8 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                </svg>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between hover:border-slate-300 transition-colors duration-200">
+                <div>
+                    <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Project Status</p>
+                    <div class="mt-2">
+                        {% if project %}
+                            <span class="px-2.5 py-1 rounded-md tracking-wide uppercase font-mono text-xs font-bold
+                                {% if project.status == 'APPROVED' %} bg-emerald-100 text-emerald-900 border border-emerald-200
+                                {% elif project.status == 'PENDING' %} bg-amber-100 text-amber-900 border border-amber-200
+                                {% else %} bg-rose-100 text-rose-900 border border-rose-200 {% endif %}">
+                                {{ project.get_status_display }}
+                            </span>
+                        {% else %}
+                            <span class="text-slate-400 text-xs font-normal italic">No Project</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <svg class="w-8 h-8 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                </svg>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:border-slate-300 transition-colors duration-200">
+                <div class="flex justify-between items-center mb-2.5">
+                    <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Chapter Progress</p>
+                    <span class="text-xs font-black text-indigo-600 font-mono">{{ progress_percentage }}%</span>
+                </div>
+                <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
+                    <div class="bg-gradient-to-r from-indigo-500 to-cyan-500 h-2.5 rounded-full progress-bar" style="width: {{ progress_percentage }}%"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+            
+            <!-- Left Column - Group Management -->
+            <div class="lg:col-span-1 space-y-6">
+                
+                <!-- Notifications Card (NEW) -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="text-sm font-black text-slate-800 flex items-center">
+                                <svg class="w-4 h-4 mr-2 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path>
+                                </svg>
+                                Notifications
+                            </h3>
+                            <p class="text-[10px] text-slate-400 mt-0.5">Updates from your coordinator</p>
+                        </div>
+                        {% if group_notifications %}
+                        <span class="text-[9px] bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded-full font-bold">{{ group_notifications|length }}</span>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="scrollable-notifications">
+                        {% if group_notifications %}
+                            <div class="space-y-3">
+                                {% for notification in group_notifications %}
+                                <div class="notification-item bg-slate-50 rounded-lg p-3 border-l-4 border-indigo-500 hover:shadow-md transition-all">
+                                    <div class="flex justify-between items-start mb-1">
+                                        <div class="text-xs font-bold text-indigo-700">
+                                            {{ notification.sent_by.user.get_full_name|default:notification.sent_by.user.username }}
+                                        </div>
+                                        <div class="text-[10px] text-slate-400">{{ notification.created_at|timesince }} ago</div>
+                                    </div>
+                                    <div class="text-xs text-slate-700 mb-1 leading-relaxed">{{ notification.message }}</div>
+                                    <div class="text-[10px] text-slate-400">{{ notification.created_at|date:"M d, Y H:i" }}</div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <div class="text-center py-6">
+                                <svg class="w-10 h-10 text-slate-300 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"></path>
+                                </svg>
+                                <p class="text-xs text-slate-500">No notifications yet</p>
+                                <p class="text-[10px] text-slate-400 mt-1">When your coordinator sends updates, they'll appear here</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                {% if not my_group %}
+                    <!-- Create Group Card -->
+                    <div class="bg-white rounded-2xl p-6 border-2 border-dashed border-slate-300 shadow-sm space-y-4">
+                        <div>
+                            <h3 class="text-lg font-black text-slate-800">Create Your Team</h3>
+                            <p class="text-slate-400 text-xs mt-1">Register a unique group name. You will automatically become the group leader.</p>
+                        </div>
+                        
+                        <form action="{% url 'workspace:create_group' %}" method="POST" class="space-y-3">
+                            {% csrf_token %}
+                            <input type="text" name="group_name" required placeholder="e.g., Group 12 - AI Research" 
+                                   {% if not system_control.allow_group_formation %}disabled{% endif %}
+                                   class="w-full px-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-medium focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:outline-none disabled:opacity-50 disabled:bg-slate-100 transition-all">
+                            
+                            {% if system_control.allow_group_formation %}
+                                <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 active:bg-slate-950 text-white text-xs font-bold uppercase tracking-wider py-3 rounded-xl transition-all shadow-sm cursor-pointer">Initialize Group</button>
+                            {% else %}
+                                <div class="p-3 bg-slate-100 text-slate-500 text-[11px] font-semibold rounded-xl text-center border border-slate-200">Group Formation Disabled</div>
+                            {% endif %}
+                        </form>
+                    </div>
+                {% else %}
+                    <!-- Group Info Card -->
+                    <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-5">
+                        <div>
+                            <p class="text-[10px] font-bold text-indigo-500 uppercase tracking-widest font-mono">Your Team</p>
+                            <h2 class="text-xl font-black text-slate-800 mt-0.5">{{ my_group.name }}</h2>
+                            <p class="text-[10px] text-slate-400 font-mono mt-0.5">Academic Year: {{ my_group.academic_year.name }}</p>
+                        </div>
+
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/60">
+                            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Supervisor</p>
+                            {% if project and project.supervisors.exists %}
+                                <div class="mt-2 space-y-2">
+                                    {% for sup in project.supervisors.all %}
+                                    <div class="flex items-center space-x-3">
+                                        <div class="w-8 h-8 bg-indigo-100 rounded-full flex items-center justify-center">
+                                            <span class="text-indigo-600 text-xs font-bold">{{ sup.user.first_name|first|default:'S' }}</span>
+                                        </div>
+                                        <div>
+                                            <h4 class="text-xs font-bold text-slate-700">{{ sup.user.get_full_name|default:sup.user.username }}</h4>
+                                            <p class="text-[10px] text-slate-400 font-mono mt-0.5">{{ sup.phone_number|default:"No phone" }}</p>
+                                        </div>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                            {% else %}
+                                <p class="text-[11px] font-semibold text-amber-700 mt-1.5 bg-amber-50 border border-amber-200/60 px-3 py-2 rounded-lg">Awaiting supervisor assignment</p>
+                            {% endif %}
+                        </div>
+
+                        <div>
+                            <h4 class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2.5">Team Members</h4>
+                            <div class="space-y-2">
+                                {% for member in group_members %}
+                                    <div class="flex justify-between items-center px-3 py-2 bg-slate-50 border border-slate-200/60 rounded-xl text-xs font-medium hover:bg-slate-100/50 transition-colors duration-150">
+                                        <div class="flex flex-col">
+                                            <span class="text-slate-700 font-bold">
+                                                {{ member.user.get_full_name|default:member.user.username }}
+                                                {% if member == my_group.created_by %}
+                                                    <span class="text-[9px] bg-indigo-100 text-indigo-700 px-1.5 py-0.2 rounded font-mono ml-1 uppercase">Leader</span>
+                                                {% endif %}
+                                            </span>
+                                            <span class="text-slate-400 font-mono text-[10px] mt-0.5">{{ member.index_number|default:"No Index" }}</span>
+                                        </div>
+
+                                        <div>
+                                            {% if my_group.created_by == member %}
+                                                <span class="text-[10px] text-slate-300 italic font-mono">Creator</span>
+                                            {% elif my_group.created_by == profile or profile == member %}
+                                                <form action="{% url 'workspace:remove_member' my_group.id member.id %}" method="POST" onsubmit="return confirm('Remove this member from the group?');">
+                                                    {% csrf_token %}
+                                                    <button type="submit" class="text-[10px] text-rose-500 font-bold tracking-wide uppercase bg-rose-50 hover:bg-rose-100 px-2.5 py-1 rounded-md transition-colors cursor-pointer">
+                                                        Remove
+                                                    </button>
+                                                </form>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        {% if my_group.created_by == profile and system_control.allow_group_formation and project.status != 'APPROVED' %}
+                            <div class="pt-2 border-t border-slate-100 space-y-3">
+                                <h4 class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Add Members</h4>
+                                
+                                <form method="GET" action="{% url 'workspace:student_dashboard' %}" class="flex gap-1.5">
+                                    <input type="text" name="search_student" value="{{ search_student }}" placeholder="Search by name or index..." 
+                                           class="flex-grow px-3 py-1.5 bg-slate-50 border border-slate-300 rounded-lg text-xs font-medium focus:ring-2 focus:ring-indigo-500 focus:outline-none transition-all">
+                                    <button type="submit" class="bg-slate-900 hover:bg-slate-800 text-white px-3 text-xs font-bold rounded-lg transition-colors">Search</button>
+                                </form>
+
+                                {% if available_students %}
+                                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-2 divide-y divide-slate-100 max-h-48 overflow-y-auto">
+                                        {% for student in available_students %}
+                                            <div class="flex justify-between items-center py-2 px-1 first:pt-0 last:pb-0 text-xs">
+                                                <div class="flex flex-col">
+                                                    <span class="font-bold text-slate-700">{{ student.user.get_full_name }}</span>
+                                                    <span class="text-[10px] text-slate-400 font-mono">{{ student.index_number }}</span>
+                                                </div>
+                                                <form action="{% url 'workspace:add_member' my_group.id %}" method="POST">
+                                                    {% csrf_token %}
+                                                    <input type="hidden" name="student_profile_id" value="{{ student.id }}">
+                                                    <button type="submit" class="bg-indigo-600 hover:bg-indigo-500 text-white font-mono text-[10px] font-bold uppercase px-2 py-1 rounded-md transition-colors shadow-sm">
+                                                        Add
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        {% endfor %}
+                                    </div>
+                                {% elif search_student %}
+                                    <p class="text-[11px] text-amber-600 italic bg-amber-50/50 p-2 rounded-lg text-center">No available students found.</p>
+                                {% endif %}
+                            </div>
+                        {% endif %}
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Right Column - Project Management -->
+            <div class="lg:col-span-2 space-y-6">
+                {% if my_group %}
+                    <!-- Project Form Card -->
+                    <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-6">
+                        <div>
+                            <h3 class="text-lg font-black text-slate-800">Project Details</h3>
+                            <p class="text-slate-400 text-xs mt-0.5">Submit or update your project proposal</p>
+                        </div>
+
+                        <form action="{% url 'workspace:submit_proposal' %}" method="POST" enctype="multipart/form-data" class="space-y-4">
+                            {% csrf_token %}
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">Project Title</label>
+                                <input type="text" name="title" required value="{{ project.title|default:'' }}"
+                                       {% if not system_control.allow_proposal_uploads %}disabled{% endif %}
+                                       placeholder="Enter your project title" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-medium focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:outline-none disabled:opacity-50 transition-all">
+                            </div>
+
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">Description</label>
+                                <textarea name="description" rows="4" required
+                                       {% if not system_control.allow_proposal_uploads %}disabled{% endif %}
+                                       placeholder="Describe your project scope, objectives, and methodology..." class="w-full px-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-medium focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:outline-none disabled:opacity-50 transition-all">{{ project.description|default:'' }}</textarea>
+                            </div>
+
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">Proposal Document</label>
+                                <input type="file" name="proposal_file" accept=".pdf,.doc,.docx" {% if not system_control.allow_proposal_uploads %}disabled{% endif %} class="w-full px-4 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs text-slate-500 file:mr-4 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 disabled:opacity-50 transition-all">
+                                <p class="text-[10px] text-slate-400 mt-1">Accepted formats: PDF, DOC, DOCX</p>
+                            </div>
+
+                            {% if system_control.allow_proposal_uploads %}
+                                <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 transition-colors text-white font-bold text-xs uppercase tracking-wider px-5 py-3 rounded-xl shadow-sm cursor-pointer">
+                                    {% if project %}Update Project{% else %}Submit Proposal{% endif %}
+                                </button>
+                            {% endif %}
+                        </form>
+                    </div>
+
+                    <!-- Proposal Documents Card -->
+                    {% if project and proposal_files %}
+                    <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+                        <h3 class="text-sm font-black text-slate-800 uppercase tracking-wider">Submitted Documents</h3>
+                        <div class="overflow-x-auto border border-slate-100 rounded-xl">
+                            <table class="w-full text-left text-xs border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50/70 border-b border-slate-100 text-slate-400 font-bold uppercase tracking-wider text-[10px]">
+                                        <th class="p-3 font-semibold">File Name</th>
+                                        <th class="p-3 font-semibold text-right">Uploaded</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100">
+                                    {% for doc in proposal_files %}
+                                        <tr class="hover:bg-slate-50/50 transition-colors duration-150">
+                                            <td class="p-3 font-medium text-indigo-600 truncate max-w-xs sm:max-w-md">
+                                                <a href="{{ doc.file.url }}" target="_blank" class="hover:underline inline-flex items-center space-x-1">
+                                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                                    </svg>
+                                                    <span>{{ doc.file.name|slice:"19:" }}</span>
+                                                </a>
+                                            </td>
+                                            <td class="p-3 text-right text-slate-400 font-mono text-[11px]">
+                                                {{ doc.uploaded_at|date:"M d, Y H:i" }}
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Project Chapters Card -->
+                    {% if project and project.status == 'APPROVED' and chapters %}
+                    <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+                        <div class="flex justify-between items-center">
+                            <h3 class="text-sm font-black text-slate-800 uppercase tracking-wider">Project Chapters</h3>
+                            <div class="flex gap-2">
+                                <a href="?status_filter=IN_PROGRESS" class="text-[10px] px-2 py-1 rounded {% if status_filter == 'IN_PROGRESS' %}bg-yellow-100 text-yellow-800{% else %}bg-slate-100 text-slate-600{% endif %}">In Progress</a>
+                                <a href="?status_filter=REVIEW" class="text-[10px] px-2 py-1 rounded {% if status_filter == 'REVIEW' %}bg-blue-100 text-blue-800{% else %}bg-slate-100 text-slate-600{% endif %}">Review</a>
+                                <a href="?status_filter=COMPLETED" class="text-[10px] px-2 py-1 rounded {% if status_filter == 'COMPLETED' %}bg-green-100 text-green-800{% else %}bg-slate-100 text-slate-600{% endif %}">Completed</a>
+                                <a href="?" class="text-[10px] px-2 py-1 rounded bg-slate-100 text-slate-600">All</a>
+                            </div>
+                        </div>
+                        
+                        {% if chapters %}
+                            <div class="divide-y divide-slate-100 border border-slate-100 rounded-xl overflow-hidden">
+                                {% for chapter in chapters %}
+                                    <div class="p-4 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 text-xs hover:bg-slate-50/50 transition-colors">
+                                        <div>
+                                            <h5 class="font-bold text-slate-700 text-sm">{{ chapter.title }}</h5>
+                                            <p class="text-[11px] text-slate-400 mt-0.5">{{ chapter.description|truncatewords:15 }}</p>
+                                        </div>
+                                        <div class="self-start sm:self-center">
+                                            <span class="px-2.5 py-1 font-mono text-[10px] font-bold rounded-md uppercase tracking-wide border
+                                                {% if chapter.status == 'COMPLETED' %} bg-emerald-50 text-emerald-700 border-emerald-200
+                                                {% elif chapter.status == 'REVIEW' %} bg-amber-50 text-amber-700 border-amber-200
+                                                {% else %} bg-slate-100 text-slate-600 border-slate-200 {% endif %}">
+                                                {{ chapter.get_status_display }}
+                                            </span>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <p class="text-xs text-slate-400 italic bg-slate-50/50 border border-dashed border-slate-200 p-4 rounded-xl text-center">No chapters found with selected filter.</p>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+
+                {% else %}
+                    <!-- Empty State -->
+                    <div class="text-center p-12 border-2 border-dashed border-slate-200 rounded-2xl bg-white shadow-sm flex flex-col items-center justify-center">
+                        <div class="p-3 bg-indigo-50 rounded-full text-indigo-500 mb-3">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-6 h-6">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z" />
+                            </svg>
+                        </div>
+                        <h4 class="text-sm font-black text-slate-700">No Active Group</h4>
+                        <p class="text-xs text-slate-400 mt-1 max-w-xs mx-auto leading-relaxed">Create or join a group on the left to start your project journey.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </main>
+</body>
+</html>

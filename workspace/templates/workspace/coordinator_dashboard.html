@@ -1,0 +1,1687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DocuMento - Coordinator Console</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            cursor: default !important;
+            -webkit-font-smoothing: antialiased;
+        }
+        
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #a8a8a8;
+        }
+        
+        .status-badge {
+            transition: all 0.2s ease;
+        }
+        .progress-bar {
+            transition: width 0.3s ease;
+        }
+        .sms-preview {
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        .group-leader-id {
+            background-color: #f3f4f6;
+            color: #6b7280;
+        }
+        .tab-active {
+            background-color: #007AFF;
+            color: white;
+        }
+        .tab-inactive {
+            background-color: #f3f4f6;
+            color: #374151;
+        }
+        .checkbox-group {
+            max-height: 180px;
+            overflow-y: auto;
+            border: 1px solid #e2e8f0;
+            border-radius: 0.5rem;
+            padding: 0.75rem;
+            background-color: white;
+        }
+        .supervisor-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.5rem;
+        }
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            padding: 0.375rem 0.5rem;
+            margin: 0;
+            border-radius: 0.375rem;
+            transition: background-color 0.2s;
+            border: 1px solid #e2e8f0;
+            background-color: #fafafa;
+        }
+        .checkbox-item:hover {
+            background-color: #eef2ff;
+            border-color: #c7d2fe;
+        }
+        .checkbox-item input {
+            margin-right: 0.5rem;
+            width: 14px;
+            height: 14px;
+            flex-shrink: 0;
+        }
+        .checkbox-item label {
+            font-size: 10px;
+            color: #1e293b;
+            flex: 1;
+            font-weight: 500;
+        }
+        .checkbox-item .badge {
+            font-size: 9px;
+            padding: 0.125rem 0.375rem;
+            border-radius: 9999px;
+            background-color: #e2e8f0;
+            color: #475569;
+            flex-shrink: 0;
+            margin-left: 0.25rem;
+        }
+        .update-button {
+            background-color: #1e293b;
+            color: white;
+            font-weight: bold;
+            font-size: 11px;
+            padding: 0.5rem 0.75rem;
+            border-radius: 0.5rem;
+            transition: background-color 0.2s;
+            white-space: nowrap;
+        }
+        .update-button:hover {
+            background-color: #334155;
+        }
+        .notification-item {
+            background-color: #fef3c7;
+            border-left: 3px solid #f59e0b;
+            padding: 0.5rem;
+            margin-bottom: 0.5rem;
+            border-radius: 0.375rem;
+        }
+        .notification-message {
+            font-size: 10px;
+            color: #92400e;
+            line-height: 1.4;
+        }
+        .notification-date {
+            font-size: 9px;
+            color: #b45309;
+            margin-top: 0.25rem;
+        }
+        .proposal-link {
+            color: #4f46e5;
+            text-decoration: none;
+            font-size: 10px;
+        }
+        .proposal-link:hover {
+            text-decoration: underline;
+        }
+        .project-notification-item {
+            background-color: #e0e7ff;
+            border-left: 3px solid #4f46e5;
+            padding: 0.5rem;
+            margin-bottom: 0.5rem;
+            border-radius: 0.375rem;
+        }
+        .project-notification-message {
+            font-size: 10px;
+            color: #3730a3;
+            line-height: 1.4;
+        }
+        .project-notification-date {
+            font-size: 9px;
+            color: #4338ca;
+            margin-top: 0.25rem;
+        }
+        .supervisor-card {
+            transition: all 0.2s ease;
+        }
+        .supervisor-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+        .scrollable-list {
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        .btn-primary {
+            transition: all 0.2s ease;
+        }
+        .btn-primary:hover {
+            transform: translateY(-1px);
+        }
+        
+        .apple-nav {
+            backdrop-filter: blur(20px);
+            background: rgba(0, 0, 0, 0.85);
+        }
+        
+        .phone-number {
+            font-family: 'SF Mono', 'Menlo', monospace;
+            font-size: 10px;
+            letter-spacing: 0.3px;
+        }
+        
+        .hover-card {
+            transition: all 0.2s ease;
+        }
+        .hover-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.02);
+        }
+        
+        .phone-tooltip {
+            position: relative;
+            display: inline-flex;
+            cursor: pointer;
+        }
+        .phone-tooltip .tooltip-text {
+            visibility: hidden;
+            background-color: #1f2937;
+            color: #fff;
+            text-align: center;
+            border-radius: 8px;
+            padding: 6px 12px;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            transform: translateX(-50%);
+            white-space: nowrap;
+            font-size: 11px;
+            font-family: monospace;
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+        }
+        .phone-tooltip:hover .tooltip-text {
+            visibility: visible;
+            opacity: 1;
+        }
+        .phone-tooltip .tooltip-text::after {
+            content: "";
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            margin-left: -5px;
+            border-width: 5px;
+            border-style: solid;
+            border-color: #1f2937 transparent transparent transparent;
+        }
+        
+        .copy-feedback {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #1f2937;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 12px;
+            z-index: 9999;
+            animation: fadeOut 2s ease;
+        }
+        @keyframes fadeOut {
+            0% { opacity: 1; }
+            70% { opacity: 1; }
+            100% { opacity: 0; visibility: hidden; }
+        }
+        
+        .member-list {
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        
+        .leader-select {
+            background-color: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 0.5rem;
+            padding: 0.5rem;
+            font-size: 0.75rem;
+            width: 100%;
+            cursor: pointer;
+        }
+        .leader-select:focus {
+            outline: none;
+            border-color: #3b82f6;
+            ring: 2px solid #3b82f6;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-900 antialiased font-sans min-h-screen flex flex-col">
+
+<!-- Apple-style Navigation Bar -->
+<nav class="apple-nav sticky top-0 z-50 border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between items-center h-14">
+            <div class="flex items-center space-x-4">
+                <div class="flex items-center space-x-2">
+                    <div class="w-8 h-8 bg-gradient-to-r from-white-500 to-white-600 rounded-lg flex items-center justify-center">
+                        <span class="text-white text-xs font-bold">D</span>
+                    </div>
+                    <span class="text-white font-semibold text-lg tracking-tight">DocuMento</span>
+                    <span class="text-[10px] text-white/50 font-mono bg-white/10 px-2 py-0.5 rounded-full">Coordinator</span>
+                </div>
+            </div>
+            <div class="flex items-center space-x-4">
+                <div class="text-right">
+                    <div class="text-white text-xs font-medium">{{ coordinator.university.name }}</div>
+                    <div class="text-white/50 text-[10px]">{{ coordinator.department.name }}</div>
+                </div>
+                <a href="{% url 'auth_portal:logout' %}" class="flex items-center gap-2 px-3 py-1.5 bg-red-600/80 hover:bg-red-600 rounded-lg transition-all duration-200">
+                    <i class="fas fa-sign-out-alt text-white/80 text-xs"></i>
+                    <span class="text-white text-xs font-medium hidden sm:inline">Logout</span>
+                </a>
+                <div class="w-8 h-8 bg-white/10 rounded-full flex items-center justify-center">
+                    <i class="fas fa-user text-white/70 text-sm"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</nav>
+
+    <!-- Messages Display -->
+    {% if messages %}
+    <div class="max-w-7xl w-full mx-auto px-4 pt-4 space-y-2">
+        {% for message in messages %}
+            <div class="p-4 rounded-xl text-xs font-bold border whitespace-pre-line {% if message.tags == 'success' %} bg-green-50 text-green-800 border-green-200 {% elif message.tags == 'warning' %} bg-yellow-50 text-yellow-800 border-yellow-200 {% else %} bg-red-50 text-red-800 border-red-200 {% endif %}">
+                <i class="fas fa-{% if message.tags == 'success' %}check-circle{% elif message.tags == 'warning' %}exclamation-triangle{% else %}times-circle{% endif %} mr-2"></i>
+                {{ message }}
+            </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Datalists for Autocomplete -->
+    <datalist id="all-students-datalist">
+        {% for student in all_students %}
+            <option value="{{ student.id }}">{{ student.user.get_full_name|default:student.user.username }} ({{ student.index_number }}) - {{ student.phone_number|default:"No phone" }}</option>
+        {% endfor %}
+    </datalist>
+
+    <datalist id="lecturers-datalist">
+        {% for lecturer in lecturers %}
+            <option value="{{ lecturer.id }}">{{ lecturer.user.get_full_name|default:lecturer.user.username }} ({{ lecturer.index_number|default:'No ID' }}) - {{ lecturer.phone_number|default:"No phone" }}</option>
+        {% endfor %}
+    </datalist>
+
+    <datalist id="coordinators-datalist">
+        {% for coord in coordinators %}
+            <option value="{{ coord.id }}">{{ coord.user.get_full_name|default:coord.user.username }} - {{ coord.phone_number|default:"No phone" }}</option>
+        {% endfor %}
+    </datalist>
+
+    <datalist id="unassigned-students-datalist">
+        {% for student in unassigned_students %}
+            <option value="{{ student.id }}">{{ student.user.get_full_name|default:student.user.username }} ({{ student.index_number }}) - {{ student.phone_number|default:"No phone" }}</option>
+        {% endfor %}
+    </datalist>
+
+    <!-- Main Content -->
+    <main class="flex-grow max-w-7xl w-full mx-auto p-4 lg:p-8 grid grid-cols-1 lg:grid-cols-3 gap-8">
+        
+        <!-- Left Column - Main Content -->
+        <div class="lg:col-span-2 space-y-8">
+            
+            <!-- Project Statistics Cards -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div class="bg-white rounded-xl border border-gray-200 p-4 hover-card">
+                    <div class="text-2xl font-black text-gray-800">{{ project_stats.total }}</div>
+                    <div class="text-xs text-gray-500">Total Projects</div>
+                </div>
+                <div class="bg-white rounded-xl border border-amber-200 p-4 hover-card">
+                    <div class="text-2xl font-black text-amber-600">{{ project_stats.pending }}</div>
+                    <div class="text-xs text-gray-500">Pending Approval</div>
+                </div>
+                <div class="bg-white rounded-xl border border-emerald-200 p-4 hover-card">
+                    <div class="text-2xl font-black text-emerald-600">{{ project_stats.approved }}</div>
+                    <div class="text-xs text-gray-500">Approved</div>
+                </div>
+                <div class="bg-white rounded-xl border border-rose-200 p-4 hover-card">
+                    <div class="text-2xl font-black text-rose-600">{{ project_stats.rejected }}</div>
+                    <div class="text-xs text-gray-500">Rejected</div>
+                </div>
+            </div>
+            
+            <!-- Projects Management Section -->
+            <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 space-y-4">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <h2 class="text-lg font-black text-gray-900">Projects Management</h2>
+                        <p class="text-xs text-gray-400 mt-0.5">Review, approve, and assign supervisors to projects</p>
+                    </div>
+                    <div class="text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded">
+                        Available Supervisors: {{ lecturers|length }}
+                    </div>
+                </div>
+
+                <!-- Project Filters -->
+                <form method="GET" class="grid grid-cols-1 md:grid-cols-4 gap-2 bg-gray-50 p-3 rounded-xl border border-gray-200">
+                    <input type="text" name="p_search" value="{{ p_search }}" placeholder="Search projects..." class="bg-white border border-gray-300 rounded-lg p-2 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <select name="p_status" class="bg-white border border-gray-300 rounded-lg p-2 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="">All Statuses</option>
+                        <option value="PENDING" {% if p_status == 'PENDING' %}selected{% endif %}>Pending</option>
+                        <option value="APPROVED" {% if p_status == 'APPROVED' %}selected{% endif %}>Approved</option>
+                        <option value="REJECTED" {% if p_status == 'REJECTED' %}selected{% endif %}>Rejected</option>
+                    </select>
+                    <select name="p_year" class="bg-white border border-gray-300 rounded-lg p-2 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="">All Years</option>
+                        {% for year in academic_years %}
+                            <option value="{{ year.id }}" {% if p_year == year.id|stringformat:"s" %}selected{% endif %}>{{ year.name }}</option>
+                        {% endfor %}
+                    </select>
+                    <button type="submit" class="bg-slate-600 text-white font-bold text-xs rounded-lg py-2 hover:bg-slate-800 transition-colors btn-primary">Filter</button>
+                </form>
+
+                <!-- Projects Pagination -->
+                {% if projects.has_other_pages %}
+                <div class="flex justify-between items-center text-xs">
+                    <span class="text-gray-500">Page {{ projects.number }} of {{ projects.paginator.num_pages }}</span>
+                    <div class="flex gap-1">
+                        {% if projects.has_previous %}
+                            <a href="?p_page=1&p_search={{ p_search }}&p_status={{ p_status }}&p_year={{ p_year }}" class="px-2 py-1 bg-gray-100 rounded hover:bg-gray-200">«</a>
+                            <a href="?p_page={{ projects.previous_page_number }}&p_search={{ p_search }}&p_status={{ p_status }}&p_year={{ p_year }}" class="px-2 py-1 bg-gray-100 rounded hover:bg-gray-200">‹</a>
+                        {% endif %}
+                        <span class="px-2 py-1 bg-blue-600 text-white rounded">{{ projects.number }}</span>
+                        {% if projects.has_next %}
+                            <a href="?p_page={{ projects.next_page_number }}&p_search={{ p_search }}&p_status={{ p_status }}&p_year={{ p_year }}" class="px-2 py-1 bg-gray-100 rounded hover:bg-gray-200">›</a>
+                            <a href="?p_page={{ projects.paginator.num_pages }}&p_search={{ p_search }}&p_status={{ p_status }}&p_year={{ p_year }}" class="px-2 py-1 bg-gray-100 rounded hover:bg-gray-200">»</a>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Projects List -->
+                <div class="space-y-4">
+                    {% for p in projects %}
+                    <div class="bg-gray-50 border border-gray-200 p-4 rounded-xl space-y-3 hover-card">
+                        <!-- Project Header -->
+                        <div class="flex justify-between items-start">
+                            <div class="flex-1">
+                                <span class="status-badge text-[10px] font-mono font-bold px-2 py-0.5 rounded {% if p.status == 'APPROVED' %} bg-emerald-100 text-emerald-800 {% elif p.status == 'REJECTED' %} bg-rose-100 text-rose-800 {% else %} bg-amber-100 text-amber-800 {% endif %}">
+                                    {{ p.get_status_display }}
+                                </span>
+                                <h4 class="text-sm font-bold text-gray-800 mt-2">{{ p.title }}</h4>
+                                <p class="text-xs text-gray-500 mt-1 line-clamp-2">{{ p.description|truncatewords:30 }}</p>
+                                
+                                <div class="mt-3 space-y-1">
+                                    <div class="flex justify-between text-[10px] text-gray-500">
+                                        <span><i class="fas fa-users"></i> Group: {{ p.group.name }}</span>
+                                        <span><i class="fas fa-user-friends"></i> {{ p.total_members }} members</span>
+                                    </div>
+                                    <div class="flex justify-between text-[10px] text-gray-500">
+                                        <span><i class="fas fa-chalkboard-teacher"></i> Supervisors: {{ p.supervisor_count }}</span>
+                                        <span><i class="fas fa-calendar"></i> Created: {{ p.created_at|date:"M d, Y" }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <button onclick="viewProjectDetails({{ p.id }})" class="text-[10px] text-blue-600 hover:text-blue-800 font-medium"><i class="fas fa-info-circle"></i> Details</button>
+                        </div>
+
+                        <!-- Group Leader Info -->
+                        <div class="bg-white rounded-lg p-3 border border-gray-200">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-2">
+                                    <i class="fas fa-crown text-yellow-500 text-xs"></i>
+                                    <span class="text-[10px] font-bold text-gray-600">Group Leader:</span>
+                                    <span class="text-xs font-semibold text-gray-800">{{ p.group.created_by.user.get_full_name|default:p.group.created_by.user.username }}</span>
+                                </div>
+                                <div class="flex items-center gap-3">
+                                    <span class="text-[10px] text-gray-500"><i class="fas fa-id-card"></i> {{ p.group.created_by.index_number|default:"N/A" }}</span>
+                                    {% if p.group.created_by.phone_number %}
+                                    <span class="phone-tooltip" onclick="copyToClipboard('{{ p.group.created_by.phone_number }}', event)" style="cursor: pointer;">
+                                        <i class="fas fa-phone text-blue-500 text-[10px]"></i>
+                                        <span class="tooltip-text">{{ p.group.created_by.phone_number }}</span>
+                                    </span>
+                                    {% else %}
+                                    <span class="text-[10px] text-gray-400"><i class="fas fa-phone-slash"></i> No phone</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Group Members List -->
+                        <div class="bg-white rounded-lg border border-gray-200 overflow-hidden">
+                            <div class="bg-gray-100 px-3 py-2 border-b border-gray-200">
+                                <span class="text-[10px] font-bold text-gray-600"><i class="fas fa-users"></i> Group Members ({{ p.group.members.count }})</span>
+                            </div>
+                            <div class="member-list">
+                                <table class="w-full text-xs">
+                                    <thead class="bg-gray-50">
+                                        <tr>
+                                            <th class="px-3 py-1.5 text-left text-gray-500 font-semibold">Name</th>
+                                            <th class="px-3 py-1.5 text-left text-gray-500 font-semibold">Index Number</th>
+                                            <th class="px-3 py-1.5 text-left text-gray-500 font-semibold">Phone</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-gray-100">
+                                        {% for member in p.group.members.all %}
+                                        <tr class="hover:bg-gray-50">
+                                            <td class="px-3 py-1.5 text-gray-700">
+                                                {{ member.user.get_full_name|default:member.user.username }}
+                                                {% if member == p.group.created_by %}
+                                                <span class="ml-1 text-[8px] bg-yellow-100 text-yellow-700 px-1 rounded">Leader</span>
+                                                {% endif %}
+                                            </td>
+                                            <td class="px-3 py-1.5 text-gray-500 font-mono text-[10px]">{{ member.index_number|default:"N/A" }}</td>
+                                            <td class="px-3 py-1.5">
+                                                {% if member.phone_number %}
+                                                <span class="phone-tooltip" onclick="copyToClipboard('{{ member.phone_number }}', event)" style="cursor: pointer;">
+                                                    <i class="fas fa-phone text-blue-500"></i>
+                                                    <span class="tooltip-text">{{ member.phone_number }}</span>
+                                                </span>
+                                                {% else %}
+                                                <span class="text-gray-400"><i class="fas fa-phone-slash"></i></span>
+                                                {% endif %}
+                                             </td>
+                                         </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Update Project Form -->
+                        <form action="{% url 'workspace:update_project_status' p.id %}" method="POST" class="space-y-3 pt-1">
+                            {% csrf_token %}
+                            <div class="grid grid-cols-2 gap-2">
+                                <select name="action" class="bg-white border border-gray-300 rounded-lg p-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                    <option value="PENDING" {% if p.status == 'PENDING' %}selected{% endif %}>Set: Pending</option>
+                                    <option value="APPROVED" {% if p.status == 'APPROVED' %}selected{% endif %}>Set: Approve</option>
+                                    <option value="REJECTED" {% if p.status == 'REJECTED' %}selected{% endif %}>Set: Reject</option>
+                                </select>
+<button type="submit" class="bg-slate-600 hover:bg-slate-500 text-white font-bold text-xs px-3 py-1.5 rounded-md transition-colors"><i class="fas fa-save mr-1"></i> Update Project</button>                            </div>
+                            
+                            <!-- Supervisor Assignment -->
+                            <div>
+                                <label class="block text-[10px] font-bold text-gray-600 mb-2"><i class="fas fa-chalkboard-teacher"></i> Assign Supervisors</label>
+                                <div class="checkbox-group">
+                                    <div class="supervisor-grid">
+                                        {% for lect in lecturers %}
+                                        <div class="checkbox-item">
+                                            <input type="checkbox" name="supervisors" value="{{ lect.id }}" id="sup_{{ p.id }}_{{ lect.id }}" {% if lect in p.supervisors.all %}checked{% endif %}>
+                                            <label for="sup_{{ p.id }}_{{ lect.id }}">
+                                                {{ lect.user.get_full_name|default:lect.user.username }}
+                                            </label>
+                                            {% if lect.phone_number %}
+                                            <span class="phone-tooltip" onclick="copyToClipboard('{{ lect.phone_number }}', event)" style="cursor: pointer;">
+                                                <i class="fas fa-phone text-[10px] text-gray-500"></i>
+                                                <span class="tooltip-text">{{ lect.phone_number }}</span>
+                                            </span>
+                                            {% endif %}
+                                        </div>
+                                        {% empty %}
+                                        <div class="text-center text-xs text-gray-400 py-2 col-span-3">No supervisors available</div>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                        
+                        <!-- Current Supervisors -->
+                        {% if p.supervisors.exists %}
+                        <div class="bg-indigo-50 rounded-lg p-2">
+                            <div class="flex items-center gap-2 mb-1">
+                                <i class="fas fa-user-check text-indigo-600 text-[10px]"></i>
+                                <span class="text-[10px] font-bold text-indigo-700">Current Supervisors:</span>
+                            </div>
+                            <div class="flex flex-wrap gap-2">
+                                {% for sup in p.supervisors.all %}
+                                <div class="bg-white rounded-md px-2 py-1 text-[10px] flex items-center gap-2 shadow-sm">
+                                    <span class="font-medium text-gray-700">{{ sup.user.get_full_name|default:sup.user.username }}</span>
+                                    {% if sup.phone_number %}
+                                    <span class="phone-tooltip" onclick="copyToClipboard('{{ sup.phone_number }}', event)" style="cursor: pointer;">
+                                        <i class="fas fa-phone text-blue-500 text-[9px]"></i>
+                                        <span class="tooltip-text">{{ sup.phone_number }}</span>
+                                    </span>
+                                    {% endif %}
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        <!-- Group Notifications Section -->
+                        <div class="mt-3 pt-3 border-t border-gray-200">
+                            <div class="flex justify-between items-center mb-2">
+                                <label class="text-[10px] font-bold text-gray-600"><i class="fas fa-bell"></i> Group Notifications</label>
+                                <button type="button" onclick="toggleNotificationForm('project_notify_form_{{ p.id }}')" class="text-[9px] bg-indigo-100 text-indigo-700 hover:bg-indigo-200 px-2 py-1 rounded transition-colors"><i class="fas fa-paper-plane"></i> Send Notification</button>
+                            </div>
+                            
+                            <form id="project_notify_form_{{ p.id }}" action="{% url 'workspace:notify_group' p.group.id %}" method="POST" class="hidden space-y-2 mb-3 p-3 bg-indigo-50 rounded-lg">
+                                {% csrf_token %}
+                                <textarea name="notification_message" rows="2" placeholder="Type notification for group {{ p.group.name }}..." class="w-full px-2 py-1.5 bg-white border border-indigo-300 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+                                <button type="submit" class="bg-indigo-600 text-white text-[10px] font-bold px-3 py-1.5 rounded-md hover:bg-indigo-700 transition-colors w-full"><i class="fas fa-sms"></i> Send SMS to Group Members</button>
+                            </form>
+                            
+                            <div class="mt-2">
+                                <p class="text-[9px] font-bold text-gray-500 mb-2">Recent Group Notifications:</p>
+                                {% if p.group.notification_list %}
+                                <div class="space-y-2 max-h-48 overflow-y-auto">
+                                    {% for notification in p.group.notification_list %}
+                                    <div class="project-notification-item">
+                                        <div class="project-notification-message">{{ notification.message }}</div>
+                                        <div class="project-notification-date flex justify-between items-center mt-1">
+                                            <span>{{ notification.created_at|date:"M d, Y H:i" }}</span>
+                                            <span class="text-[8px]">by {{ notification.sent_by.user.get_full_name|default:notification.sent_by.user.username }}</span>
+                                        </div>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                                {% else %}
+                                <p class="text-[9px] text-gray-400 italic">No notifications sent to this group yet.</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="relative my-6">
+                        <div class="absolute inset-0 flex items-center">
+                            <div class="w-full border-t border-gray-300"></div>
+                        </div>
+                        <div class="relative flex justify-center">
+                            <span class="bg-white px-3 text-gray-400 text-xs">
+                                <i class="fas fa-circle text-[6px]"></i>
+                            </span>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="text-center py-8">
+                        <p class="text-xs text-gray-400">No project entries matching search criteria found.</p>
+                    </div>
+                    {% endfor %}
+                </div>
+                
+            </div>
+
+            <hr class="my-4 border-0 h-0.5 bg-gray-200 rounded shadow-sm">
+
+            <!-- Student Groups Management Section -->
+            <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 space-y-6">
+                <div>
+                    <h2 class="text-lg font-black text-gray-900">Student Groups Management</h2>
+                    <p class="text-xs text-gray-400 mt-0.5">Create, manage, and organize student groups</p>
+                </div>
+
+                <!-- Group Search Filters -->
+                <form method="GET" class="grid grid-cols-1 md:grid-cols-3 gap-2 bg-gray-50 p-3 rounded-xl border border-gray-200">
+                    <input type="text" name="g_search" value="{{ g_search }}" placeholder="Search groups by name or leader..." class="bg-white border border-gray-300 rounded-lg p-2 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <select name="g_year" class="bg-white border border-gray-300 rounded-lg p-2 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="">All Years</option>
+                        {% for year in academic_years %}
+                            <option value="{{ year.id }}" {% if g_year == year.id|stringformat:"s" %}selected{% endif %}>{{ year.name }}</option>
+                        {% endfor %}
+                    </select>
+                    <button type="submit" class="bg-blue-600 text-white font-bold text-xs rounded-lg py-2 hover:bg-blue-500 transition-colors btn-primary"><i class="fas fa-search"></i> Search Groups</button>
+                </form>
+
+                <!-- Create Group Form -->
+                <form action="{% url 'workspace:group_crud' %}" method="POST" class="bg-gradient-to-r from-indigo-50 to-gray-50 border border-indigo-200 rounded-xl p-4 space-y-3">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="create">
+                    <h3 class="text-xs font-black text-indigo-700 uppercase"><i class="fas fa-plus-circle"></i> Create New Group</h3>
+                    
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[11px] font-bold text-gray-600 mb-1">Group Name</label>
+                            <input type="text" name="group_name" required placeholder="e.g., Computer Science Group 4" class="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-gray-600 mb-1">Academic Year</label>
+                            <select name="academic_year" required class="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <option value="" disabled selected hidden>Select Year...</option>
+                                {% for year in academic_years %}
+                                    <option value="{{ year.id }}">{{ year.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-gray-600 mb-1">Group Leader</label>
+                            <input type="text" list="all-students-datalist" name="group_creator" required placeholder="Search student..." class="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-gray-600 mb-1">Team Members</label>
+                            <div class="checkbox-group max-h-32">
+                                <div class="supervisor-grid">
+                                    {% for student in unassigned_students %}
+                                    <div class="checkbox-item">
+                                        <input type="checkbox" name="members" value="{{ student.id }}" id="member_{{ student.id }}">
+                                        <label for="member_{{ student.id }}">
+                                            {{ student.user.get_full_name|default:student.user.username }}
+                                        </label>
+                                        {% if student.phone_number %}
+                                        <span class="phone-tooltip" onclick="copyToClipboard('{{ student.phone_number }}', event)" style="cursor: pointer;">
+                                            <i class="fas fa-phone text-[10px] text-gray-500"></i>
+                                            <span class="tooltip-text">{{ student.phone_number }}</span>
+                                        </span>
+                                        {% else %}
+                                        <span class="badge text-gray-400">No phone</span>
+                                        {% endif %}
+                                    </div>
+                                    {% empty %}
+                                    <div class="text-center text-xs text-gray-400 py-2 col-span-3">No unassigned students available</div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="submit" class="bg-indigo-600 text-white font-bold text-xs px-4 py-2 rounded-lg hover:bg-indigo-500 transition-colors btn-primary"><i class="fas fa-save"></i> Create Group</button>
+                </form>
+
+                <!-- Groups List -->
+                <div class="space-y-4 pt-2">
+                    <div class="flex justify-between items-center">
+                        <h3 class="text-xs font-black text-gray-400 uppercase tracking-widest">Active Groups ({{ groups.paginator.count }})</h3>
+                        {% if groups.has_other_pages %}
+                        <div class="flex gap-1">
+                            {% if groups.has_previous %}
+                                <a href="?g_page=1&g_search={{ g_search }}&g_year={{ g_year }}" class="px-2 py-1 bg-gray-100 rounded text-[10px] hover:bg-gray-200">«</a>
+                                <a href="?g_page={{ groups.previous_page_number }}&g_search={{ g_search }}&g_year={{ g_year }}" class="px-2 py-1 bg-gray-100 rounded text-[10px] hover:bg-gray-200">‹</a>
+                            {% endif %}
+                            <span class="px-2 py-1 bg-blue-600 text-white rounded text-[10px]">{{ groups.number }}</span>
+                            {% if groups.has_next %}
+                                <a href="?g_page={{ groups.next_page_number }}&g_search={{ g_search }}&g_year={{ g_year }}" class="px-2 py-1 bg-gray-100 rounded text-[10px] hover:bg-gray-200">›</a>
+                                <a href="?g_page={{ groups.paginator.num_pages }}&g_search={{ g_search }}&g_year={{ g_year }}" class="px-2 py-1 bg-gray-100 rounded text-[10px] hover:bg-gray-200">»</a>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    {% for g in groups %}
+                    <div class="border border-gray-200 rounded-xl p-4 space-y-3 hover-card">
+                        <div class="flex justify-between items-center bg-gray-100 p-2 rounded-lg text-xs">
+                            <span class="font-bold text-gray-800"><i class="fas fa-users"></i> {{ g.name }}</span>
+                            <span class="font-mono text-gray-500">
+                                <i class="fas fa-user-tie"></i> Leader: {{ g.created_by.user.get_full_name|default:g.created_by.user.username }}
+                                {% if g.created_by.phone_number %}
+                                <span class="phone-tooltip ml-1" onclick="copyToClipboard('{{ g.created_by.phone_number }}', event)" style="cursor: pointer;">
+                                    <i class="fas fa-phone text-blue-500"></i>
+                                    <span class="tooltip-text">{{ g.created_by.phone_number }}</span>
+                                </span>
+                                {% endif %}
+                                | <i class="fas fa-calendar"></i> {{ g.academic_year.name }}
+                            </span>
+                        </div>
+
+                        <!-- Group Members Table -->
+                        <div class="bg-white rounded-lg border border-gray-200 overflow-hidden">
+                            <div class="bg-gray-100 px-3 py-2 border-b border-gray-200">
+                                <span class="text-[10px] font-bold text-gray-600"><i class="fas fa-users"></i> Group Members ({{ g.members.count }})</span>
+                            </div>
+                            <div class="max-h-48 overflow-y-auto">
+                                <table class="w-full text-xs">
+                                    <thead class="bg-gray-50">
+                                        <tr>
+                                            <th class="px-3 py-1.5 text-left text-gray-500 font-semibold">Name</th>
+                                            <th class="px-3 py-1.5 text-left text-gray-500 font-semibold">Index Number</th>
+                                            <th class="px-3 py-1.5 text-left text-gray-500 font-semibold">Phone</th>
+                                            <th class="px-3 py-1.5 text-left text-gray-500 font-semibold">Role</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-gray-100">
+                                        {% for member in g.members.all %}
+                                        <tr class="hover:bg-gray-50">
+                                            <td class="px-3 py-1.5 text-gray-700">{{ member.user.get_full_name|default:member.user.username }}</td>
+                                            <td class="px-3 py-1.5 text-gray-500 font-mono text-[10px]">{{ member.index_number|default:"N/A" }}</td>
+                                            <td class="px-3 py-1.5">
+                                                {% if member.phone_number %}
+                                                <span class="phone-tooltip" onclick="copyToClipboard('{{ member.phone_number }}', event)" style="cursor: pointer;">
+                                                    <i class="fas fa-phone text-blue-500"></i>
+                                                    <span class="tooltip-text">{{ member.phone_number }}</span>
+                                                </span>
+                                                {% else %}
+                                                <span class="text-gray-400"><i class="fas fa-phone-slash"></i></span>
+                                                {% endif %}
+                                            </td>
+                                            <td class="px-3 py-1.5">
+                                                {% if member == g.created_by %}
+                                                <span class="text-[9px] bg-yellow-100 text-yellow-700 px-1.5 py-0.5 rounded-full"><i class="fas fa-crown"></i> Leader</span>
+                                                {% else %}
+                                                <span class="text-[9px] bg-gray-100 text-gray-500 px-1.5 py-0.5 rounded-full">Member</span>
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Update Group Form with Change Leader Dropdown -->
+                        <form action="{% url 'workspace:group_crud_id' g.id %}" method="POST" class="w-full space-y-3">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="update">
+                            
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-[10px] font-bold text-gray-500 mb-1">Group Name</label>
+                                    <input type="text" name="group_name" value="{{ g.name }}" class="w-full px-3 py-1.5 bg-white border border-gray-300 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-gray-500 mb-1">Academic Year</label>
+                                    <select name="academic_year" class="w-full bg-white border border-gray-300 rounded-lg text-xs p-1.5 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                        {% for year in academic_years %}
+                                            <option value="{{ year.id }}" {% if g.academic_year == year %}selected{% endif %}>{{ year.name }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-gray-500 mb-1">Change Group Leader</label>
+                                    <select name="group_creator" class="leader-select">
+                                        <option value="{{ g.created_by.id }}" selected>{{ g.created_by.user.get_full_name|default:g.created_by.user.username }} (Current Leader)</option>
+                                        {% for member in g.members.all %}
+                                            {% if member.id != g.created_by.id %}
+                                            <option value="{{ member.id }}">{{ member.user.get_full_name|default:member.user.username }} ({{ member.index_number|default:"No index" }})</option>
+                                            {% endif %}
+                                        {% endfor %}
+                                        {% for student in unassigned_students %}
+                                            {% if student not in g.members.all %}
+                                            <option value="{{ student.id }}">{{ student.user.get_full_name|default:student.user.username }} ({{ student.index_number }}) - Available</option>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </select>
+                                    <p class="text-[9px] text-gray-400 mt-1">Select a new leader from group members or available students</p>
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-gray-500 mb-1">Team Members</label>
+                                    <div class="checkbox-group max-h-32">
+                                        <div class="supervisor-grid">
+                                            {% for member in g.members.all %}
+                                            <div class="checkbox-item">
+                                                <input type="checkbox" name="members" value="{{ member.id }}" id="member_{{ g.id }}_{{ member.id }}" checked>
+                                                <label for="member_{{ g.id }}_{{ member.id }}">
+                                                    {{ member.user.get_full_name|default:member.user.username }}
+                                                </label>
+                                                {% if member.phone_number %}
+                                                <span class="phone-tooltip" onclick="copyToClipboard('{{ member.phone_number }}', event)" style="cursor: pointer;">
+                                                    <i class="fas fa-phone text-[10px] text-gray-500"></i>
+                                                    <span class="tooltip-text">{{ member.phone_number }}</span>
+                                                </span>
+                                                {% else %}
+                                                <span class="badge text-gray-400">No phone</span>
+                                                {% endif %}
+                                            </div>
+                                            {% endfor %}
+                                            <div class="text-[10px] text-gray-400 col-span-3 text-center py-1">--- Available Students ---</div>
+                                            {% for student in unassigned_students %}
+                                                {% if student not in g.members.all %}
+                                                <div class="checkbox-item">
+                                                    <input type="checkbox" name="members" value="{{ student.id }}" id="new_member_{{ g.id }}_{{ student.id }}">
+                                                    <label for="new_member_{{ g.id }}_{{ student.id }}">
+                                                        {{ student.user.get_full_name|default:student.user.username }}
+                                                    </label>
+                                                    {% if student.phone_number %}
+                                                    <span class="phone-tooltip" onclick="copyToClipboard('{{ student.phone_number }}', event)" style="cursor: pointer;">
+                                                        <i class="fas fa-phone text-[10px] text-gray-500"></i>
+                                                        <span class="tooltip-text">{{ student.phone_number }}</span>
+                                                    </span>
+                                                    {% else %}
+                                                    <span class="badge text-gray-400">No phone</span>
+                                                    {% endif %}
+                                                </div>
+                                                {% endif %}
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="flex gap-2">
+                                <button type="submit" class="bg-gray-800 text-white text-[10px] font-bold px-3 py-1.5 rounded-md hover:bg-gray-700 transition-colors"><i class="fas fa-save"></i> Save Changes</button>
+                            </div>
+                        </form>
+
+                        <!-- Group Notifications Section -->
+                        <div class="mt-3 pt-2 border-t border-gray-200">
+                            <div class="flex justify-between items-center mb-2">
+                                <label class="text-[10px] font-bold text-gray-600"><i class="fas fa-bell"></i> Notify Group Members</label>
+                                <button type="button" onclick="toggleNotificationForm('notify_form_{{ g.id }}')" class="text-[9px] bg-amber-100 text-amber-700 hover:bg-amber-200 px-2 py-1 rounded transition-colors"><i class="fas fa-paper-plane"></i> Send SMS</button>
+                            </div>
+                            
+                            <form id="notify_form_{{ g.id }}" action="{% url 'workspace:notify_group' g.id %}" method="POST" class="hidden space-y-2 mb-3 p-3 bg-amber-50 rounded-lg">
+                                {% csrf_token %}
+                                <textarea name="notification_message" rows="2" placeholder="Type SMS message here..." class="w-full px-2 py-1.5 bg-white border border-amber-300 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-amber-500"></textarea>
+                                <button type="submit" class="bg-amber-600 text-white text-[10px] font-bold px-3 py-1.5 rounded-md hover:bg-amber-700 transition-colors w-full"><i class="fas fa-sms"></i> Send SMS to Group</button>
+                            </form>
+                            
+                            {% if g.notification_list %}
+                            <div class="mt-2">
+                                <p class="text-[9px] font-bold text-gray-500 mb-2">Recent Group Notifications:</p>
+                                <div class="space-y-2 max-h-48 overflow-y-auto">
+                                    {% for notification in g.notification_list %}
+                                    <div class="notification-item">
+                                        <div class="notification-message">{{ notification.message }}</div>
+                                        <div class="notification-date flex justify-between items-center mt-1">
+                                            <span>{{ notification.created_at|date:"M d, Y H:i" }}</span>
+                                            <span class="text-[8px]">by {{ notification.sent_by.user.get_full_name|default:notification.sent_by.user.username }}</span>
+                                        </div>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            {% else %}
+                            <p class="text-[9px] text-gray-400 italic mt-2">No notifications sent to this group yet.</p>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="flex justify-end">
+                            <form action="{% url 'workspace:group_crud_id' g.id %}" method="POST" onsubmit="return confirm('Are you sure you want to delete group \"{{ g.name }}\"? This action cannot be undone.');">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="delete">
+                                <button type="submit" class="bg-rose-50 text-rose-600 text-[10px] font-bold px-3 py-1.5 rounded-md hover:bg-rose-100 transition-colors"><i class="fas fa-trash-alt"></i> Delete Group</button>
+                            </form>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="text-center py-8">
+                        <p class="text-xs text-gray-400">No groups found. Create your first group above!</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column - Sidebar -->
+        <div class="lg:col-span-1 space-y-8">
+            
+            <!-- Supervisor Analytics Card -->
+            <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 space-y-4">
+                <div>
+                    <h2 class="text-base font-black text-gray-900"><i class="fas fa-chalkboard-teacher"></i> Supervisor Analytics</h2>
+                    <p class="text-xs text-gray-400 mt-0.5">Track supervisor performance and student assignments</p>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3 bg-gradient-to-r from-indigo-50 to-purple-50 p-3 rounded-xl">
+                    <div class="text-center">
+                        <div class="text-xl font-black text-indigo-700">{{ supervisor_stats.total_supervisors }}</div>
+                        <div class="text-[9px] text-gray-500">Total Supervisors</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-xl font-black text-indigo-700">{{ supervisor_stats.total_students_assigned }}</div>
+                        <div class="text-[9px] text-gray-500">Students Assigned</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-sm font-black text-indigo-700">{{ supervisor_stats.avg_students_per_supervisor|floatformat:1 }}</div>
+                        <div class="text-[9px] text-gray-500">Avg per Supervisor</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-sm font-black text-indigo-700">{{ supervisor_stats.total_projects_supervised }}</div>
+                        <div class="text-[9px] text-gray-500">Total Projects</div>
+                    </div>
+                </div>
+
+                <form method="GET" class="space-y-2 bg-gray-50 p-3 rounded-xl border border-gray-200">
+                    <div>
+                        <label class="block text-[10px] font-bold text-gray-600 mb-1">Search Lecturers</label>
+                        <input type="text" name="sup_search" value="{{ sup_search }}" placeholder="Name, Phone, or Staff ID..." class="w-full bg-white border border-gray-300 rounded-lg p-2 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[10px] font-bold text-gray-600 mb-1">Academic Year</label>
+                            <select name="sup_year" class="w-full bg-white border border-gray-300 rounded-lg p-2 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <option value="">All Years</option>
+                                {% for year in academic_years %}
+                                    <option value="{{ year.id }}" {% if sup_year == year.id|stringformat:"s" %}selected{% endif %}>{{ year.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-gray-600 mb-1">Student Category</label>
+                            <select name="sup_category" class="w-full bg-white border border-gray-300 rounded-lg p-2 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <option value="">All Categories</option>
+                                {% for cat in all_student_categories %}
+                                    <option value="{{ cat.id }}" {% if sup_category == cat.id|stringformat:"s" %}selected{% endif %}>{{ cat.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+<button type="submit" class="w-full bg-slate-600 text-white font-bold text-xs rounded-lg py-2 hover:bg-slate-500 transition-colors btn-primary"><i class="fas fa-filter"></i> Filter Supervisors</button>                </form>
+
+                <div class="space-y-3 scrollable-list">
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="text-[9px] font-bold text-gray-400 uppercase">Supervisor Performance</span>
+                        {% if supervisors.has_other_pages %}
+                        <div class="flex gap-1">
+                            {% if supervisors.has_previous %}
+                                <a href="?sup_page=1&sup_search={{ sup_search }}&sup_year={{ sup_year }}&sup_category={{ sup_category }}" class="px-1.5 py-0.5 bg-gray-100 rounded text-[9px] hover:bg-gray-200">«</a>
+                                <a href="?sup_page={{ supervisors.previous_page_number }}&sup_search={{ sup_search }}&sup_year={{ sup_year }}&sup_category={{ sup_category }}" class="px-1.5 py-0.5 bg-gray-100 rounded text-[9px] hover:bg-gray-200">‹</a>
+                            {% endif %}
+                            <span class="px-1.5 py-0.5 bg-blue-600 text-white rounded text-[9px]">{{ supervisors.number }}</span>
+                            {% if supervisors.has_next %}
+                                <a href="?sup_page={{ supervisors.next_page_number }}&sup_search={{ sup_search }}&sup_year={{ sup_year }}&sup_category={{ sup_category }}" class="px-1.5 py-0.5 bg-gray-100 rounded text-[9px] hover:bg-gray-200">›</a>
+                                <a href="?sup_page={{ supervisors.paginator.num_pages }}&sup_search={{ sup_search }}&sup_year={{ sup_year }}&sup_category={{ sup_category }}" class="px-1.5 py-0.5 bg-gray-100 rounded text-[9px] hover:bg-gray-200">»</a>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    {% for sup in supervisors %}
+                    <div class="supervisor-card bg-gray-50 border border-gray-200 rounded-xl p-3 hover-card">
+                        <div class="flex justify-between items-start mb-2">
+                            <div>
+                                <div class="font-bold text-sm text-gray-800">{{ sup.user.get_full_name|default:sup.user.username }}</div>
+                                <div class="text-[9px] text-gray-500">{{ sup.user.email|default:"No email" }}</div>
+                                <div class="text-[9px] text-gray-400 mt-0.5 phone-number">
+                                    {% if sup.phone_number %}
+                                    <i class="fas fa-phone text-[8px] mr-1"></i>
+                                    <span class="phone-tooltip" onclick="copyToClipboard('{{ sup.phone_number }}', event)" style="cursor: pointer;">
+                                        {{ sup.phone_number }}
+                                        <span class="tooltip-text">{{ sup.phone_number }}</span>
+                                    </span>
+                                    {% else %}
+                                    <span class="text-gray-400">No phone</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-lg font-black text-indigo-600">{{ sup.total_assigned_students }}</div>
+                                <div class="text-[8px] text-gray-500">Students</div>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-2">
+                            <div class="flex justify-between text-[8px] text-gray-500 mb-0.5">
+                                <span>Projects: {{ sup.total_supervised_projects }}</span>
+                                <span>Approved: {{ sup.total_approved_projects }}</span>
+                                <span>Pending: {{ sup.total_pending_projects }}</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-1.5 overflow-hidden">
+                                {% if sup.total_supervised_projects > 0 %}
+                                <div class="bg-emerald-500 h-full transition-all duration-300" style="width: {% widthratio sup.total_approved_projects sup.total_supervised_projects 100 %}%"></div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        {% if sup.index_number %}
+                        <div class="mt-2">
+                            <span class="text-[8px] bg-gray-200 text-gray-600 px-1.5 py-0.5 rounded"><i class="fas fa-id-card"></i> Staff ID: {{ sup.index_number }}</span>
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% empty %}
+                    <div class="text-center py-6">
+                        <p class="text-xs text-gray-400">No supervisors found matching criteria.</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- CSV Import Section -->
+            <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 space-y-4">
+                <div>
+                    <h2 class="text-base font-black text-gray-900"><i class="fas fa-file-upload"></i> Bulk Import Users</h2>
+                    <p class="text-xs text-gray-400 mt-0.5">CSV Format: Index/Staff ID, Phone, First Name, Last Name</p>
+                </div>
+
+                <div class="bg-gray-50 rounded-lg p-3 border border-gray-200">
+                    <p class="text-[10px] font-bold text-gray-600 mb-2">Don't have the right format?</p>
+                    <button type="button" onclick="downloadCSVTemplate()" class="w-full bg-zinc-600 text-white text-[10px] font-bold py-2 rounded-lg hover:bg-zinc-700 transition-colors btn-primary">
+    <i class="fas fa-download"></i> Download CSV Template with Sample Data
+</button>
+                    <p class="text-[9px] text-gray-400 mt-2">Template includes 3 sample rows for students and lecturers</p>
+                </div>
+
+                <form id="csv-chunk-form" class="space-y-4">
+                    {% csrf_token %}
+                    <div>
+                        <label class="block text-[11px] font-bold text-gray-600 mb-1">Target Role</label>
+                        <select name="target_role" id="csv-role-selector" required class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500" onchange="toggleStudentFields(this.value)">
+                            <option value="STUDENT">Student</option>
+                            <option value="LECTURER">Lecturer</option>
+                        </select>
+                    </div>
+
+                    <div id="student-meta-fields" class="space-y-3">
+                        <div>
+                            <label class="block text-[11px] font-bold text-gray-600 mb-1">Academic Year</label>
+                            <select name="academic_year" id="csv-academic-year" class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                {% for year in academic_years %}
+                                    <option value="{{ year.id }}">{{ year.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-gray-600 mb-1">Student Category</label>
+                            <select name="student_category" id="csv-student-category" class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                {% for cat in student_categories %}
+                                    <option value="{{ cat.id }}">{{ cat.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-[11px] font-bold text-gray-600 mb-1">CSV File</label>
+                        <input type="file" id="csv-file-input" accept=".csv" required class="w-full text-xs file:mr-2 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100">
+                        <p class="text-[9px] text-gray-400 mt-2">Format: index_number, phone_number, first_name, last_name</p>
+                        <p class="text-[9px] text-gray-400">Note: Phone number becomes username automatically</p>
+                    </div>
+
+                    <div id="chunk-loader" class="hidden space-y-2 bg-gray-900 text-white p-4 rounded-xl font-mono text-[11px]">
+                        <div class="flex justify-between items-center">
+                            <span class="animate-pulse">Processing Chunks...</span>
+                            <span id="chunk-percentage">0%</span>
+                        </div>
+                        <div class="w-full bg-gray-800 h-1.5 rounded-full overflow-hidden">
+                            <div id="chunk-progress-bar" class="bg-indigo-400 h-full w-0 transition-all duration-300"></div>
+                        </div>
+                    </div>
+
+                    <button type="submit" id="submit-chunk-btn" class="w-full bg-cool-gray-600 text-white font-bold text-xs py-2.5 rounded-xl hover:bg-cool-gray-700 transition-all btn-primary">
+    <i class="fas fa-upload"></i> Import Users
+</button>
+                </form>
+            </div>
+
+            <!-- SMS Broadcaster -->
+            <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 space-y-4">
+                <div>
+                    <h2 class="text-base font-black text-gray-900"><i class="fas fa-broadcast-tower"></i> SMS Broadcaster</h2>
+                    <p class="text-xs text-gray-400 mt-0.5">Send SMS in batches of 5 to prevent timeout</p>
+                </div>
+
+                <div id="smsProgressContainer" class="hidden bg-indigo-50 rounded-lg p-3 border border-indigo-200">
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="text-xs font-bold text-indigo-700"><i class="fas fa-spinner fa-spin mr-1"></i> Sending Messages...</span>
+                        <span id="smsProgressText" class="text-xs font-bold text-indigo-700">0%</span>
+                    </div>
+                    <div class="w-full bg-indigo-200 rounded-full h-2 overflow-hidden">
+                        <div id="smsProgressBar" class="bg-indigo-600 h-full w-0 transition-all duration-300"></div>
+                    </div>
+                    <div id="smsStatusDetail" class="text-[10px] text-indigo-600 mt-2"></div>
+                </div>
+
+                <form id="smsForm" class="space-y-4">
+                    {% csrf_token %}
+                    
+                    <div>
+                        <label class="block text-[11px] font-bold text-gray-600 mb-1">Target Audience</label>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button type="button" id="target-students-btn" class="px-3 py-2 rounded-lg text-xs font-bold transition-all tab-active" onclick="setTargetType('student')">Students</button>
+                            <button type="button" id="target-lecturers-btn" class="px-3 py-2 rounded-lg text-xs font-bold transition-all tab-inactive" onclick="setTargetType('lecturer')">Lecturers</button>
+                            <button type="button" id="target-coordinators-btn" class="px-3 py-2 rounded-lg text-xs font-bold transition-all tab-inactive" onclick="setTargetType('coordinator')">Coordinators</button>
+                        </div>
+                        <input type="hidden" name="target_role" id="target-role-input" value="student">
+                    </div>
+
+                    <div id="student-targets" class="space-y-3">
+                        <div>
+                            <label class="block text-[11px] font-bold text-gray-600 mb-1">Individual Student</label>
+                            <input type="text" list="all-students-datalist" name="target_individual" id="target-individual" placeholder="Search student..." class="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-blue-500" onchange="previewSMSPreview()">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-gray-600 mb-1">Filter by Academic Year</label>
+                            <select name="filter_year" id="filter-year" class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500" onchange="previewSMSPreview()">
+                                <option value="">All Years</option>
+                                {% for year in academic_years %}
+                                    <option value="{{ year.id }}">{{ year.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="border-t pt-3">
+                            <p class="text-[10px] font-bold text-gray-500 mb-2">OR Send to All Students</p>
+                            <p class="text-[10px] text-gray-400">Leave individual selection empty to send to all students</p>
+                        </div>
+                    </div>
+
+                    <div id="lecturer-targets" class="space-y-3" style="display: none;">
+                        <div>
+                            <label class="block text-[11px] font-bold text-gray-600 mb-1">Individual Lecturer</label>
+                            <input type="text" list="lecturers-datalist" name="target_lecturer" id="target-lecturer" placeholder="Search lecturer..." class="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-blue-500" onchange="previewSMSPreview()">
+                        </div>
+                        <div class="border-t pt-3">
+                            <p class="text-[10px] font-bold text-gray-500 mb-2">OR Send to All Lecturers</p>
+                            <p class="text-[10px] text-gray-400">Leave individual selection empty to send to all lecturers</p>
+                        </div>
+                    </div>
+
+                    <div id="coordinator-targets" class="space-y-3" style="display: none;">
+                        <div>
+                            <label class="block text-[11px] font-bold text-gray-600 mb-1">Individual Coordinator</label>
+                            <input type="text" list="coordinators-datalist" name="target_coordinator" id="target-coordinator" placeholder="Search coordinator..." class="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-blue-500" onchange="previewSMSPreview()">
+                        </div>
+                        <div class="border-t pt-3">
+                            <p class="text-[10px] font-bold text-gray-500 mb-2">OR Send to All Coordinators</p>
+                            <p class="text-[10px] text-gray-400">Leave individual selection empty to send to all coordinators</p>
+                        </div>
+                    </div>
+
+                    <div id="recipient-preview" class="hidden bg-indigo-50 border border-indigo-200 rounded-lg p-3">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-[11px] font-bold text-indigo-800">Recipients Preview</span>
+                            <span id="recipient-count" class="text-[10px] font-bold text-indigo-600">0 people</span>
+                        </div>
+                        <div id="recipient-list" class="sms-preview space-y-1 text-[10px] text-indigo-700 max-h-32 overflow-y-auto"></div>
+                    </div>
+
+                    <div>
+                        <label class="block text-[11px] font-bold text-gray-600 mb-1">Message Content</label>
+                        <textarea name="message_body" id="message-body" rows="4" required placeholder="Type your SMS message here..." class="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-blue-500" onkeyup="updateCharCount()"></textarea>
+                        <div class="flex justify-between mt-1">
+                            <span class="text-[9px] text-gray-400" id="char-count">0 characters</span>
+                            <span class="text-[9px] text-gray-400">160 chars per SMS</span>
+                        </div>
+                    </div>
+
+                    <button type="button" id="sendSmsBtn" class="w-full bg-gray-700 text-white font-bold text-xs py-2.5 rounded-xl hover:bg-gray-800 transition-all btn-primary">
+    <i class="fas fa-paper-plane"></i> Send Broadcast
+</button>
+                </form>
+            </div>
+
+            <!-- Reports & Downloads -->
+            <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 space-y-4">
+                <div>
+                    <h2 class="text-base font-black text-gray-900"><i class="fas fa-chart-bar"></i> Reports & Downloads</h2>
+                    <p class="text-xs text-gray-400 mt-0.5">Export data in CSV or Word format</p>
+                </div>
+                
+                <div class="space-y-4">
+                    <div class="border-b pb-3">
+                        <h3 class="text-xs font-bold text-gray-700 mb-2">Projects Report</h3>
+                        <form method="GET" action="{% url 'workspace:download_projects_csv' %}" class="space-y-2">
+                            <select name="year" class="w-full bg-gray-50 border border-gray-300 rounded-lg p-1.5 text-xs">
+                                <option value="">All Years</option>
+                                {% for year in academic_years %}
+                                    <option value="{{ year.id }}">{{ year.name }}</option>
+                                {% endfor %}
+                            </select>
+                            <select name="status" class="w-full bg-gray-50 border border-gray-300 rounded-lg p-1.5 text-xs">
+                                <option value="">All Statuses</option>
+                                <option value="PENDING">Pending</option>
+                                <option value="APPROVED">Approved</option>
+                                <option value="REJECTED">Rejected</option>
+                            </select>
+                            <select name="supervisor" class="w-full bg-gray-50 border border-gray-300 rounded-lg p-1.5 text-xs">
+                                <option value="">All Supervisors</option>
+                                {% for lecturer in lecturers %}
+                                    <option value="{{ lecturer.id }}">{{ lecturer.user.get_full_name|default:lecturer.user.username }}</option>
+                                {% endfor %}
+                            </select>
+                            <div class="flex gap-2">
+       <button type="submit" formaction="{% url 'workspace:download_projects_csv' %}" class="flex-1 bg-slate-600 text-white text-[10px] font-bold py-1.5 rounded hover:bg-slate-500 transition-colors btn-primary"><i class="fas fa-file-csv"></i> CSV</button>
+<button type="submit" formaction="{% url 'workspace:download_projects_word' %}" class="flex-1 bg-slate-700 text-white text-[10px] font-bold py-1.5 rounded hover:bg-slate-600 transition-colors btn-primary"><i class="fas fa-file-word"></i> Word</button>
+                            </div>
+                        </form>
+                    </div>
+                    
+                    <div class="border-b pb-3">
+                        <h3 class="text-xs font-bold text-gray-700 mb-2">Lecturer Report</h3>
+                        <form method="GET" action="{% url 'workspace:download_lecturer_report_word' %}" class="space-y-2">
+                            <select name="lecturer" class="w-full bg-gray-50 border border-gray-300 rounded-lg p-1.5 text-xs">
+                                <option value="">All Lecturers</option>
+                                {% for lecturer in lecturers %}
+                                    <option value="{{ lecturer.id }}">{{ lecturer.user.get_full_name|default:lecturer.user.username }}</option>
+                                {% endfor %}
+                            </select>
+<button type="submit" class="w-full bg-gray-400 text-white text-[10px] font-bold py-1.5 rounded hover:bg-gray-300 transition-colors btn-primary"><i class="fas fa-file-word"></i> Download Word Report</button>                        </form>
+                    </div>
+                    
+                    <div>
+                        <h3 class="text-xs font-bold text-gray-700 mb-2">Full Department Report</h3>
+<a href="{% url 'workspace:download_full_report_word' %}" class="block text-center bg-slate-600 text-white text-[10px] font-bold py-1.5 rounded hover:bg-slate-500 transition-colors btn-primary"><i class="fas fa-download"></i> Download Complete Word Report</a>                        <p class="text-[9px] text-gray-400 mt-2">Includes: Summary, Student Categories, Project Status, Lecturer Summary</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Project Details Modal -->
+    <div id="project-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[80vh] overflow-y-auto p-6">
+            <div class="flex justify-between items-start mb-4">
+                <h3 class="text-lg font-black text-gray-900" id="modal-title"></h3>
+                <button onclick="closeModal()" class="text-gray-400 hover:text-gray-600 text-xl">&times;</button>
+            </div>
+            <div id="modal-content" class="space-y-3 text-sm"></div>
+        </div>
+    </div>
+
+    <script>
+        let currentTargetType = 'student';
+        let isSendingSMS = false;
+        let currentRecipients = [];
+
+        function copyToClipboard(text, event) {
+            event.stopPropagation();
+            navigator.clipboard.writeText(text).then(function() {
+                const feedback = document.createElement('div');
+                feedback.className = 'copy-feedback';
+                feedback.innerHTML = '<i class="fas fa-copy mr-2"></i>Copied: ' + text;
+                document.body.appendChild(feedback);
+                setTimeout(function() {
+                    feedback.remove();
+                }, 2000);
+            });
+        }
+
+        function toggleNotificationForm(formId) {
+            const form = document.getElementById(formId);
+            if (form) {
+                form.classList.toggle('hidden');
+            }
+        }
+
+        function downloadCSVTemplate() {
+            const studentSampleData = [
+                ['STU001', '0244123456', 'John', 'Doe'],
+                ['STU002', '0244123457', 'Jane', 'Smith'],
+                ['STU003', '0244123458', 'Michael', 'Johnson']
+            ];
+            
+            const lecturerSampleData = [
+                ['LEC001', '0244987654', 'Dr. Sarah', 'Williams'],
+                ['LEC002', '0244987655', 'Prof. James', 'Brown'],
+                ['LEC003', '0244987656', 'Dr. Mary', 'Davis']
+            ];
+            
+            let csvContent = "index_number,phone_number,first_name,last_name\n";
+            csvContent += "# Sample Student Data\n";
+            studentSampleData.forEach(row => { csvContent += row.join(',') + "\n"; });
+            csvContent += "# Sample Lecturer Data (for lecturer imports)\n";
+            lecturerSampleData.forEach(row => { csvContent += row.join(',') + "\n"; });
+            
+            const blob = new Blob([csvContent], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'csv_import_template.csv';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+        }
+
+        function toggleStudentFields(roleValue) {
+            const studentFieldsBlock = document.getElementById('student-meta-fields');
+            if (!studentFieldsBlock) return;
+            if (roleValue === 'STUDENT') {
+                studentFieldsBlock.style.display = 'block';
+                studentFieldsBlock.querySelectorAll('select').forEach(s => s.disabled = false);
+            } else {
+                studentFieldsBlock.style.display = 'none';
+                studentFieldsBlock.querySelectorAll('select').forEach(s => s.disabled = true);
+            }
+        }
+        
+        function setTargetType(type) {
+            currentTargetType = type;
+            document.getElementById('target-role-input').value = type;
+            
+            const studentsBtn = document.getElementById('target-students-btn');
+            const lecturersBtn = document.getElementById('target-lecturers-btn');
+            const coordinatorsBtn = document.getElementById('target-coordinators-btn');
+            const studentTargets = document.getElementById('student-targets');
+            const lecturerTargets = document.getElementById('lecturer-targets');
+            const coordinatorTargets = document.getElementById('coordinator-targets');
+            
+            studentsBtn.classList.remove('tab-active', 'tab-inactive');
+            lecturersBtn.classList.remove('tab-active', 'tab-inactive');
+            coordinatorsBtn.classList.remove('tab-active', 'tab-inactive');
+            studentsBtn.classList.add('tab-inactive');
+            lecturersBtn.classList.add('tab-inactive');
+            coordinatorsBtn.classList.add('tab-inactive');
+            
+            studentTargets.style.display = 'none';
+            lecturerTargets.style.display = 'none';
+            coordinatorTargets.style.display = 'none';
+            
+            if (type === 'student') {
+                studentsBtn.classList.remove('tab-inactive');
+                studentsBtn.classList.add('tab-active');
+                studentTargets.style.display = 'block';
+            } else if (type === 'lecturer') {
+                lecturersBtn.classList.remove('tab-inactive');
+                lecturersBtn.classList.add('tab-active');
+                lecturerTargets.style.display = 'block';
+            } else if (type === 'coordinator') {
+                coordinatorsBtn.classList.remove('tab-inactive');
+                coordinatorsBtn.classList.add('tab-active');
+                coordinatorTargets.style.display = 'block';
+            }
+            previewSMSPreview();
+        }
+        
+        function updateCharCount() {
+            const message = document.getElementById('message-body').value;
+            const count = message.length;
+            const charCountSpan = document.getElementById('char-count');
+            charCountSpan.textContent = count + ' characters';
+            charCountSpan.style.color = count > 160 ? '#e11d48' : '#64748b';
+        }
+        
+        async function previewSMSPreview() {
+            const targetRole = currentTargetType;
+            const params = new URLSearchParams();
+            params.append('target_role', targetRole);
+            
+            if (targetRole === 'student') {
+                const individualId = document.getElementById('target-individual')?.value || '';
+                const filterYear = document.getElementById('filter-year')?.value || '';
+                if (individualId) params.append('individual_id', individualId);
+                if (filterYear) params.append('filter_year', filterYear);
+            } else if (targetRole === 'lecturer') {
+                const individualId = document.getElementById('target-lecturer')?.value || '';
+                if (individualId) params.append('individual_id', individualId);
+            } else if (targetRole === 'coordinator') {
+                const individualId = document.getElementById('target-coordinator')?.value || '';
+                if (individualId) params.append('individual_id', individualId);
+            }
+            
+            try {
+                const response = await fetch(`{% url 'workspace:get_sms_preview_api' %}?${params.toString()}`);
+                const data = await response.json();
+                
+                const preview = document.getElementById('recipient-preview');
+                const countSpan = document.getElementById('recipient-count');
+                const listDiv = document.getElementById('recipient-list');
+                
+                if (data.count > 0 && data.has_phones) {
+                    preview.classList.remove('hidden');
+                    countSpan.textContent = data.count + ' ' + targetRole + (data.count !== 1 ? 's' : '');
+                    currentRecipients = data.recipients || [];
+                    if (data.recipients && data.recipients.length > 0) {
+                        listDiv.innerHTML = data.recipients.map(r => 
+                            '<div class="text-[10px] py-0.5 flex justify-between items-center">' +
+                                '<span>- ' + r.name + (r.index ? ' (' + r.index + ')' : '') + '</span>' +
+                                '<span class="text-indigo-600 font-mono">' + (r.phone || 'No phone') + '</span>' +
+                            '</div>'
+                        ).join('');
+                        if (data.count > 20) listDiv.innerHTML += '<div class="text-[10px] italic mt-1 text-center">... and ' + (data.count - 20) + ' more</div>';
+                    }
+                } else if (data.count > 0 && !data.has_phones) {
+                    preview.classList.remove('hidden');
+                    countSpan.textContent = data.count + ' ' + targetRole + (data.count !== 1 ? 's' : '');
+                    listDiv.innerHTML = '<div class="text-[10px] text-amber-600 text-center">Selected recipients have no phone numbers</div>';
+                    currentRecipients = [];
+                } else {
+                    preview.classList.add('hidden');
+                    currentRecipients = [];
+                }
+            } catch (error) {
+                console.error('Preview error:', error);
+            }
+        }
+        
+        async function sendSMSChunked(recipients, message, csrfToken) {
+            const chunkSize = 5;
+            const totalBatches = Math.ceil(recipients.length / chunkSize);
+            let currentBatch = 0;
+            let failedRecipients = [];
+            
+            const progressContainer = document.getElementById('smsProgressContainer');
+            const progressBar = document.getElementById('smsProgressBar');
+            const progressText = document.getElementById('smsProgressText');
+            const statusDetail = document.getElementById('smsStatusDetail');
+            
+            progressContainer.classList.remove('hidden');
+            progressBar.style.width = '0%';
+            progressText.textContent = '0%';
+            
+            for (let i = 0; i < recipients.length; i += chunkSize) {
+                currentBatch++;
+                const batch = recipients.slice(i, i + chunkSize);
+                const batchNumbers = batch.map(r => r.phone).filter(p => p);
+                
+                statusDetail.innerHTML = `Sending batch ${currentBatch} of ${totalBatches} (${batch.length} recipients)...`;
+                
+                try {
+                    const response = await fetch("{% url 'workspace:send_broadcast_sms' %}", {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/x-www-form-urlencoded',
+                            'X-CSRFToken': csrfToken,
+                            'X-Requested-With': 'XMLHttpRequest'
+                        },
+                        body: new URLSearchParams({
+                            'message_body': message,
+                            'target_role': currentTargetType,
+                            'batch_recipients': JSON.stringify(batchNumbers),
+                            'is_batch': 'true',
+                            'batch_index': currentBatch,
+                            'total_batches': totalBatches
+                        })
+                    });
+                    
+                    const result = await response.json();
+                    
+                    if (!response.ok) {
+                        console.error(`Batch ${currentBatch} failed:`, result);
+                        failedRecipients.push(...batchNumbers);
+                    }
+                } catch (error) {
+                    console.error(`Batch ${currentBatch} error:`, error);
+                    failedRecipients.push(...batchNumbers);
+                }
+                
+                const percentComplete = Math.round((currentBatch / totalBatches) * 100);
+                progressBar.style.width = percentComplete + '%';
+                progressText.textContent = percentComplete + '%';
+                
+                if (i + chunkSize < recipients.length) {
+                    await new Promise(resolve => setTimeout(resolve, 500));
+                }
+            }
+            
+            if (failedRecipients.length === 0) {
+                statusDetail.innerHTML = `<span class="text-green-600">✓ Successfully sent to all ${recipients.length} recipients!</span>`;
+                setTimeout(() => {
+                    progressContainer.classList.add('hidden');
+                }, 3000);
+            } else {
+                statusDetail.innerHTML = `<span class="text-red-600">⚠️ Failed to send to ${failedRecipients.length} recipients. Please try again later.</span>`;
+                setTimeout(() => {
+                    progressContainer.classList.add('hidden');
+                }, 5000);
+            }
+            
+            return failedRecipients.length === 0;
+        }
+        
+        async function viewProjectDetails(projectId) {
+            try {
+                const response = await fetch('/workspace/coordinator/api/project/' + projectId + '/details/');
+                const project = await response.json();
+                
+                let membersHtml = '';
+                if (project.group_members_list) {
+                    membersHtml = '<div><span class="text-xs font-bold text-gray-500">Group Members:</span><div class="mt-2 space-y-1">';
+                    project.group_members_list.forEach(member => {
+                        membersHtml += `<p class="text-xs text-gray-600">- ${member.name} (${member.index}) - ${member.phone || 'No phone'}</p>`;
+                    });
+                    membersHtml += '</div></div>';
+                }
+                
+                let proposalsHtml = '';
+                if (project.proposal_files && project.proposal_files.length > 0) {
+                    proposalsHtml = '<div><span class="text-xs font-bold text-gray-500">Proposal Files:</span><div class="mt-1 space-y-1">';
+                    project.proposal_files.forEach(file => {
+                        proposalsHtml += `<p class="text-xs text-gray-600"><a href="${file.url}" class="proposal-link" target="_blank"><i class="fas fa-file-pdf"></i> ${file.name}</a> <span class="text-[9px] text-gray-400">(${file.uploaded_at})</span></p>`;
+                    });
+                    proposalsHtml += '</div></div>';
+                }
+                
+                document.getElementById('modal-title').textContent = project.title;
+                document.getElementById('modal-content').innerHTML = `
+                    <div class="space-y-3">
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs font-bold text-gray-500">Status:</span>
+                            <span class="text-xs font-bold px-2 py-0.5 rounded ${project.status === 'APPROVED' ? 'bg-emerald-100 text-emerald-800' : project.status === 'REJECTED' ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-800'}">${project.status}</span>
+                        </div>
+                        <div><span class="text-xs font-bold text-gray-500">Description:</span><p class="text-xs text-gray-600 mt-1">${project.description}</p></div>
+                        <div><span class="text-xs font-bold text-gray-500">Group:</span><p class="text-xs text-gray-600">${project.group_name} (${project.group_members} members)</p></div>
+                        <div><span class="text-xs font-bold text-gray-500">Group Leader:</span><p class="text-xs text-gray-600">${project.group_leader_name} (${project.group_leader_index}) - ${project.group_leader_phone || 'No phone'}</p></div>
+                        ${membersHtml}
+                        <div><span class="text-xs font-bold text-gray-500">Supervisors:</span><div class="mt-1">${project.supervisors.map(s => '<p class="text-xs text-gray-600">- ' + s.name + (s.department ? ' (' + s.department + ')' : '') + '</p>').join('') || '<p class="text-xs text-gray-400 italic">No supervisors assigned</p>'}</div></div>
+                        ${proposalsHtml}
+                        <div class="grid grid-cols-2 gap-3 pt-2 border-t">
+                            <div><span class="text-xs font-bold text-gray-500">Created:</span><p class="text-xs text-gray-600">${new Date(project.created_at).toLocaleDateString()}</p></div>
+                            ${project.approved_at ? `<div><span class="text-xs font-bold text-gray-500">Approved:</span><p class="text-xs text-gray-600">${new Date(project.approved_at).toLocaleDateString()}</p></div>` : ''}
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div><span class="text-xs font-bold text-gray-500">Proposals:</span><p class="text-xs text-gray-600">${project.has_proposals ? 'Uploaded' : 'None'}</p></div>
+                            <div><span class="text-xs font-bold text-gray-500">Progress:</span><p class="text-xs text-gray-600">${project.completed_chapters}/${project.chapters_count} chapters (${Math.round(project.progress_percentage)}%)</p></div>
+                        </div>
+                        ${project.progress_percentage > 0 ? `<div><div class="w-full bg-gray-200 rounded-full h-2"><div class="progress-bar bg-indigo-600 h-2 rounded-full" style="width: ${project.progress_percentage}%"></div></div></div>` : ''}
+                    </div>
+                `;
+                document.getElementById('project-modal').classList.remove('hidden');
+            } catch (error) {
+                console.error('Error fetching project details:', error);
+                alert('Could not load project details');
+            }
+        }
+        
+        function closeModal() {
+            document.getElementById('project-modal').classList.add('hidden');
+        }
+        
+        document.addEventListener("DOMContentLoaded", function() {
+            const roleSelector = document.getElementById('csv-role-selector');
+            if (roleSelector) toggleStudentFields(roleSelector.value);
+            setTargetType('student');
+            updateCharCount();
+            
+            document.addEventListener('keydown', function(e) { if (e.key === 'Escape') closeModal(); });
+            document.getElementById('project-modal').addEventListener('click', function(e) { if (e.target === this) closeModal(); });
+            
+            const sendSmsBtn = document.getElementById('sendSmsBtn');
+            if (sendSmsBtn) {
+                sendSmsBtn.addEventListener('click', async function() {
+                    if (isSendingSMS) {
+                        alert('SMS already in progress. Please wait.');
+                        return;
+                    }
+                    
+                    const message = document.getElementById('message-body').value.trim();
+                    if (!message) {
+                        alert('Please enter a message to send.');
+                        return;
+                    }
+                    
+                    if (currentRecipients.length === 0) {
+                        alert('No recipients selected. Please choose a target audience.');
+                        return;
+                    }
+                    
+                    const validRecipients = currentRecipients.filter(r => r.phone);
+                    if (validRecipients.length === 0) {
+                        alert('Selected recipients have no phone numbers.');
+                        return;
+                    }
+                    
+                    if (!confirm(`Send SMS to ${validRecipients.length} recipients? This will be sent in batches of 5.`)) {
+                        return;
+                    }
+                    
+                    isSendingSMS = true;
+                    sendSmsBtn.disabled = true;
+                    sendSmsBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...';
+                    
+                    const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+                    
+                    try {
+                        await sendSMSChunked(validRecipients, message, csrfToken);
+                    } catch (error) {
+                        console.error('SMS sending error:', error);
+                        alert('An error occurred while sending SMS. Please try again.');
+                    } finally {
+                        isSendingSMS = false;
+                        sendSmsBtn.disabled = false;
+                        sendSmsBtn.innerHTML = '<i class="fas fa-paper-plane"></i> Send Broadcast';
+                    }
+                });
+            }
+            
+            const chunkForm = document.getElementById('csv-chunk-form');
+            if (chunkForm) {
+                chunkForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    const fileInput = document.getElementById('csv-file-input');
+                    const file = fileInput.files[0];
+                    if (!file) { alert("Please select a CSV file."); return; }
+
+                    const targetRole = document.getElementById('csv-role-selector').value;
+                    const academicYear = document.getElementById('csv-academic-year')?.value || '';
+                    const studentCategory = document.getElementById('csv-student-category')?.value || '';
+                    const loaderBlock = document.getElementById('chunk-loader');
+                    const progressBar = document.getElementById('chunk-progress-bar');
+                    const progressText = document.getElementById('chunk-percentage');
+                    const submitBtn = document.getElementById('submit-chunk-btn');
+                    const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+                    const reader = new FileReader();
+                    reader.onload = async function(event) {
+                        const text = event.target.result;
+                        const lines = text.split(/\r?\n/).filter(l => l.trim());
+                        if (lines.length === 0) { alert("File is empty."); return; }
+
+                        const chunkSize = 30;
+                        let currentIndex = 0;
+                        let isFirstChunk = true;
+                        loaderBlock.classList.remove('hidden');
+                        submitBtn.disabled = true;
+                        submitBtn.classList.add('opacity-50');
+
+                        while (currentIndex < lines.length) {
+                            const chunkSlice = lines.slice(currentIndex, currentIndex + chunkSize);
+                            currentIndex += chunkSize;
+                            const csvContentString = chunkSlice.join("\n");
+                            const chunkBlob = new Blob([csvContentString], { type: 'text/csv' });
+                            const formData = new FormData();
+                            formData.append('target_role', targetRole);
+                            formData.append('academic_year', academicYear);
+                            formData.append('student_category', studentCategory);
+                            formData.append('is_first_chunk', isFirstChunk ? 'true' : 'false');
+                            formData.append('csv_chunk', chunkBlob, 'chunk.csv');
+
+                            try {
+                                const response = await fetch("{% url 'workspace:upload_csv_chunk' %}", {
+                                    method: 'POST',
+                                    headers: { 'X-CSRFToken': csrfToken },
+                                    body: formData
+                                });
+                                if (!response.ok) throw new Error("Upload failed");
+                            } catch (err) {
+                                alert("Upload failed: " + err.message);
+                                loaderBlock.classList.add('hidden');
+                                submitBtn.disabled = false;
+                                submitBtn.classList.remove('opacity-50');
+                                return;
+                            }
+                            isFirstChunk = false;
+                            const percentComplete = Math.min(Math.round((currentIndex / lines.length) * 100), 100);
+                            progressBar.style.width = percentComplete + '%';
+                            progressText.innerText = percentComplete + '%';
+                        }
+                        alert("Import completed successfully!");
+                        window.location.reload();
+                    };
+                    reader.onerror = function() { alert("Error reading file."); loaderBlock.classList.add('hidden'); submitBtn.disabled = false; submitBtn.classList.remove('opacity-50'); };
+                    reader.readAsText(file);
+                });
+            }
+        });
+    </script>
+</body>
+</html>
