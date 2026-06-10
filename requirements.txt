@@ -1,0 +1,16 @@
+Django>=5.2,<5.3
+python-dotenv>=1.0.0
+requests>=2.31.0
+xlsxwriter>=3.2.0
+python-docx>=1.1.0
+
+# Production / cPanel — serves /static/ through the WSGI app
+whitenoise>=6.6.0
+
+# Local testing of a production-style server (optional)
+gunicorn>=21.2.0 ; sys_platform != "win32"
+
+# NOTE: SQLite is built into Python — no extra package needed.
+# If you ever switch to MySQL/MariaDB, install one of:
+#   mysqlclient>=2.2.0     (preferred, needs system libs)
+#   PyMySQL>=1.1.0         (pure-Python fallback)

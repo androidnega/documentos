@@ -1,4 +1,5 @@
 # authentication/views.py
+import os
 import time
 import json
 from datetime import timedelta
@@ -17,11 +18,17 @@ from .utils import generate_otp, send_otp
 from authentication.backend import PhoneOTPBackend
 
 # =========================================================================
-# CONFIGURATION CONSTANTS
-# OTP expires after 30 days (in seconds)
+# CONFIGURATION CONSTANTS (overridable via environment variables / .env)
 # =========================================================================
-OTP_EXPIRY_SECONDS = 30 * 24 * 60 * 60  # 30 days
-TESTING_MASTER_OTP = None  # Set to None for production, or "000000" for testing bypass
+# OTP_EXPIRY_SECONDS: how long an issued code stays valid. Default 30 days.
+OTP_EXPIRY_SECONDS = int(os.environ.get("OTP_EXPIRY_SECONDS", 30 * 24 * 60 * 60))
+
+# TESTING_MASTER_OTP: when set (e.g. "000000"), this code bypasses real SMS
+# verification and logs the user in immediately. Useful during development or
+# while waiting for an SMS-gateway sender ID to be approved.
+# Leave unset (or set to the literal string "None") in production.
+_master_otp = os.environ.get("TESTING_MASTER_OTP")
+TESTING_MASTER_OTP = None if _master_otp in (None, "", "None", "none") else _master_otp
 
 
 def login_portal_view(request):
